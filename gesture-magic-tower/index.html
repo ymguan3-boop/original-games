@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1819">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="手勢魔塔">
+<link rel="manifest" href="manifest.webmanifest">
+<title>手勢魔塔</title>
+<meta name="description" content="用單手施放六種魔法，自動鎖定魔偶，守住山谷結界。">
+
+<link href="./fonts-local.css" rel="stylesheet">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "./vendor/cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --ink: #e8ecff; --dim: #9aa3c7; --panel: rgba(12, 14, 34, .8); --line: rgba(140, 160, 255, .22); --accent: #7df9ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060f; color: var(--ink); font-family: 'Noto Sans TC', system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0; touch-action: none; }
+  body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  button, select { touch-action: manipulation; }
+  #legend li { touch-action: none; -webkit-user-select: none; user-select: none; }
+  #stage canvas { display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .hidden { display: none !important; }
+
+  /* 上方血條 */
+  #top { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); padding: 10px 16px; text-align: center; }
+  #top h2 { margin: 0 0 6px; font: 900 15px 'Noto Serif TC', serif; letter-spacing: .2em; color: #b9c4ff; }
+  #hp { position: relative; height: 14px; border-radius: 7px; background: rgba(255,255,255,.08); overflow: hidden; }
+  #hp-fill { position: absolute; inset: 0 auto 0 0; width: 100%; background: linear-gradient(90deg, #4a8cff, #7df9ff); box-shadow: 0 0 12px #7df9ff; transition: width .25s; }
+  #hp-text { position: absolute; inset: 0; font-size: 11px; line-height: 14px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+  #stats { display: flex; justify-content: center; gap: 18px; margin-top: 6px; font-size: 12px; color: var(--dim); }
+  #stats b { color: var(--ink); }
+
+  /* 左側法術表 */
+  #book { position: fixed; left: 16px; top: 50%; transform: translateY(-50%); padding: 12px; width: 230px; }
+  #book h3 { margin: 2px 6px 10px; font: 900 16px 'Noto Serif TC', serif; letter-spacing: .15em; }
+  #legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  #legend li { --p: 0; position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; overflow: hidden; transition: background .2s, border-color .2s; }
+  #legend li:hover { background: rgba(255,255,255,.05); }
+  #legend li.active { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  #legend li.fired { animation: fired .6s ease-out; }
+  @keyframes fired { 0% { background: color-mix(in srgb, var(--c) 55%, transparent); } 100% { background: transparent; } }
+  #legend .txt { flex: 1; display: flex; flex-direction: column; }
+  #legend b { font: 600 15px 'Noto Serif TC', serif; color: var(--c); }
+  #legend small { color: var(--dim); font-size: 12px; }
+  #legend em { font-style: normal; font-size: 11px; color: color-mix(in srgb, var(--c) 70%, #fff 0%); opacity: .75; }
+  #legend li.dual { box-shadow: 0 0 0 2px var(--c), 0 0 18px var(--c); }
+  #legend kbd { font: 700 11px ui-monospace, monospace; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  #legend .bar { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); background: var(--c); box-shadow: 0 0 8px var(--c); }
+
+  /* 手勢預覽 */
+  #cam { position: fixed; right: 16px; bottom: 16px; width: 300px; padding: 8px; }
+  #cam .view { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; background: #000; }
+  #video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  #video { opacity: .55; }
+  #hold-ring { position: absolute; right: 8px; top: 8px; width: 60px; height: 60px; transform: rotate(-90deg); }
+  #hold-ring circle { fill: none; stroke-width: 5; }
+  #hold-ring .bg { stroke: rgba(255,255,255,.15); }
+  #hold-ring .fg { stroke: var(--accent); stroke-linecap: round; stroke-dasharray: 163.36; stroke-dashoffset: 163.36; filter: drop-shadow(0 0 4px currentColor); }
+  #gesture-label { margin: 8px 4px 2px; font-weight: 700; font-size: 14px; min-height: 20px; }
+  .hand-row { margin: 6px 4px 0; padding: 6px; border-radius: 8px; background: rgba(255,255,255,.03); opacity: .45; transition: opacity .2s; }
+  .hand-row.present { opacity: 1; }
+  .hand-row .head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .hand-row .lr { font-weight: 700; font-size: 11px; padding: 1px 6px; border-radius: 4px; background: rgba(125,249,255,.15); color: var(--accent); }
+  .hand-row .g { font-weight: 700; }
+  .hand-row.aim .lr { background: rgba(255,212,92,.16); color: #ffd45c; }
+  .hand-row .pbar { display: block; height: 3px; width: 0; margin: 5px 0; border-radius: 2px; }
+  .chips { display: flex; gap: 4px; font-size: 12px; color: var(--dim); }
+  .chips i { flex: 1; display: flex; flex-direction: column; align-items: center; font-style: normal; padding: 2px 0; border-radius: 6px; background: rgba(255,92,122,.18); color: #ff8fa5; }
+  .chips small { font: 10px ui-monospace, monospace; opacity: .8; min-height: 12px; }
+  #calib-bar { display: flex; align-items: center; gap: 6px; margin: 8px 4px 2px; }
+  #calib-state { flex: 1; font-size: 11px; color: var(--dim); }
+  #calib-state.warn { color: #ffd45c; }
+  button.mini { font-size: 13px; padding: 5px 10px; border-radius: 8px; }
+  #aim-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 4px 2px; font-size: 11px; color: var(--dim); }
+  #aim-bar button.on { border-color: #ffd45c; color: #ffd45c; }
+  #aim-bar select { flex: 1; min-width: 0; font: 700 12px 'Noto Sans TC', sans-serif; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); background: rgba(20,24,50,.9); }
+  #cam.noflip #video, #cam.noflip #overlay { transform: none; }
+
+  #calib { position: fixed; inset: 0; z-index: 15; display: grid; place-items: center; background: rgba(3,4,12,.7); padding: 16px; padding-right: 340px; }
+  #calib .card { width: min(460px, 100%); padding: 28px; text-align: center; }
+  #cal-step { color: var(--dim); font-size: 13px; letter-spacing: .1em; }
+  #cal-hand { font-size: 84px; line-height: 1.2; margin: 8px 0; }
+  #cal-text { font: 900 28px 'Noto Serif TC', serif; }
+  #cal-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.1); margin: 18px 0 10px; overflow: hidden; }
+  #cal-bar i { display: block; height: 100%; width: 0; transition: width .1s; box-shadow: 0 0 10px currentColor; }
+  #cal-sub { min-height: 44px; color: var(--dim); font-size: 14px; line-height: 1.6; }
+  #cal-result { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+  #cal-result:empty { display: none; }
+  #cal-result div { padding: 6px 0; border-radius: 8px; display: flex; flex-direction: column; font-size: 22px; }
+  #cal-result b { font-size: 13px; }
+  #cal-result .ok { background: rgba(125,255,155,.14); color: #8dffaa; }
+  #cal-result .mid { background: rgba(255,212,92,.14); color: #ffd45c; }
+  #cal-result .bad { background: rgba(255,92,122,.16); color: #ff8fa5; }
+  #calib .btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  #cam { z-index: 16; }
+  .chips i.on { background: rgba(125,255,155,.18); color: #8dffaa; }
+
+  #hint { position: fixed; bottom: 16px; left: 16px; max-width: calc(100vw - 360px); font-size: 13px; color: var(--ink); background: rgba(12,14,34,.6); padding: 4px 10px; border-radius: 8px; }
+  #hint:empty { display: none; }
+  #combo { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); font: 900 22px 'Noto Serif TC', serif; color: #ffd45c; text-shadow: 0 0 10px #ff9f43, 0 2px 3px rgba(0,0,0,.7); }
+
+  #banner { position: fixed; top: 34%; left: 50%; transform: translate(-50%, -50%) scale(.8); font: 900 clamp(32px, 6vw, 64px) 'Noto Serif TC', serif; letter-spacing: .12em; opacity: 0; pointer-events: none; text-shadow: 0 0 18px currentColor, 0 2px 4px #000; white-space: nowrap; }
+  #banner.show { animation: banner 1.1s ease-out forwards; }
+  #banner.big { font-size: clamp(36px, 7vw, 80px); }
+  #banner.big.show { animation: banner 1.6s ease-out forwards; }
+  @keyframes banner { 0% { opacity: 0; transform: translate(-50%,-50%) scale(1.4); } 15% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%,-60%) scale(1); } }
+
+  #flash { position: fixed; inset: 0; opacity: 0; pointer-events: none;  }
+  #dmg-layer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  .dmg.big { font-size: 52px; }
+  .dmg { position: absolute; left: 0; top: 0; font: 900 34px 'Noto Serif TC', serif; text-shadow: 0 0 10px currentColor, 0 2px 3px #000; will-change: transform; }
+
+  /* 開始畫面 */
+  #start { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, rgba(10,14,40,.3), rgba(5,8,24,.55)); z-index: 10; padding: 16px; }
+  #start .card { max-width: 560px; padding: 32px; text-align: center; }
+  #start h1 { margin: 0; font: 900 clamp(40px, 8vw, 64px) 'Noto Serif TC', serif; letter-spacing: .2em; background: linear-gradient(180deg, #fff, #7df9ff 60%, #6b5cff); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(125,249,255,.4)); }
+  #start p { color: var(--dim); line-height: 1.8; }
+  #start .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  button { font: 700 16px 'Noto Sans TC', sans-serif; padding: 12px 22px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; color: var(--ink); background: rgba(255,255,255,.06); }
+  button.primary { background: linear-gradient(135deg, #4a5cff, #9b4dff); border: none; box-shadow: 0 0 24px rgba(120,90,255,.5); }
+  button:disabled { opacity: .5; cursor: wait; }
+  #over { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(20,3,10,.6); z-index: 12; padding: 16px; }
+  #over .card { padding: 32px 40px; text-align: center; }
+  #over h1 { margin: 0 0 8px; font: 900 48px 'Noto Serif TC', serif; letter-spacing: .2em; color: #ff8fa5; text-shadow: 0 0 20px #ff3050; }
+  #over p { font-size: 18px; color: var(--dim); }
+  #over b { color: var(--ink); font-size: 22px; }
+  #over .btns { margin-top: 16px; }
+  #status { min-height: 24px; margin-top: 16px; font-size: 14px; }
+  .err { color: #ff8fa5; }
+  /* 排行榜 */
+  #over .card, #rank-panel .card { max-width: min(520px, 100%); max-height: calc(100dvh - 32px); overflow: auto; }
+  #rank-panel { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(5,8,24,.6); z-index: 13; padding: 16px; }
+  #rank-panel .card { width: min(520px, 100%); padding: 24px 28px; text-align: center; }
+  #rank-panel h2 { margin: 0 0 12px; font: 900 28px 'Noto Serif TC', serif; letter-spacing: .15em; color: var(--accent); }
+  #rank-form { display: flex; gap: 8px; justify-content: center; margin: 10px 0 4px; }
+  #rank-form.done { display: none; }
+  #rank-name { font: 16px 'Noto Sans TC', sans-serif; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--ink); width: 14em; min-width: 0; }
+  #rank-msg { min-height: 1.4em; margin: 6px 0; font-size: 15px !important; }
+  #rank-msg.ok { color: #7dff9b !important; }
+  .rank-tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
+  .rank-tabs .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .rank-tabs button { font-size: 13px; padding: 6px 12px; border: none; border-radius: 0; background: transparent; color: var(--dim); }
+  .rank-tabs button.on { background: rgba(125,249,255,.16); color: var(--accent); }
+  #rank-list { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 14px; }
+  #rank-list li { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 8px; }
+  #rank-list li:nth-child(odd) { background: rgba(255,255,255,.04); }
+  #rank-list li.me { background: rgba(125,249,255,.18); outline: 1px solid rgba(125,249,255,.5); }
+  #rank-list .no { color: var(--dim); text-align: right; font-weight: 700; }
+  #rank-list li:nth-child(-n+3) .no { color: #ffd76a; }
+  #rank-list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  #rank-list .sc { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #rank-list .sub { grid-column: 2 / 4; font-size: 11px; color: var(--dim); margin-top: -3px; }
+  #rank-empty { color: var(--dim); font-size: 14px !important; margin: 8px 0; }
+  #over-board { margin-top: 14px; }
+  @media (max-height: 500px) {
+    #over .card, #rank-panel .card { padding: 12px 18px; }
+    #over h1 { font-size: 26px; margin-bottom: 0; }
+    #over p { margin: 4px 0; font-size: 15px; }
+    #over b { font-size: 18px; }
+    #over .btns { margin-top: 6px; }
+    #over .btns button { padding: 8px 18px; }
+    #rank-panel h2 { font-size: 20px; margin-bottom: 6px; }
+  }
+
+  /* 手機、小視窗：直放（寬度窄）或橫放（高度矮）都套用 */
+  @media (max-width: 760px), (max-height: 520px) {
+    #top { top: max(8px, env(safe-area-inset-top)); width: min(360px, calc(100vw - 180px)); padding: 6px 10px; }
+    #top h2 { display: none; }
+    #hp { height: 12px; }
+    #hp-text { font-size: 10px; line-height: 12px; }
+    #stats { gap: 10px; margin-top: 4px; font-size: 11px; }
+    #combo { top: 64px; font-size: 18px; }
+
+    /* 法術表 → 底部一排大按鈕 */
+    #book { top: auto; left: max(8px, env(safe-area-inset-left)); right: auto; bottom: max(8px, env(safe-area-inset-bottom)); transform: none; width: auto; max-width: calc(100vw - 16px); padding: 6px; }
+    #book h3, #legend small, #legend em, #legend kbd { display: none; }
+    #legend { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    #legend li { flex-direction: column; gap: 2px; padding: 6px 4px; min-width: 52px; text-align: center; }
+    #legend b { font-size: 11px; white-space: nowrap; }
+
+    /* 攝影機 → 右下角小視窗；細節收在「⚙」裡 */
+    #cam { width: 170px; right: max(8px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom)); padding: 5px; }
+    #hold-ring { width: 40px; height: 40px; right: 4px; top: 4px; }
+    #gesture-label { font-size: 11px; margin: 4px 2px 0; min-height: 0; }
+
+    #hint { display: none; }
+    #banner { font-size: clamp(22px, 6vw, 40px); }
+    #banner.big { font-size: clamp(26px, 7vw, 48px); }
+    .dmg { font-size: 24px; }
+    .dmg.big { font-size: 34px; }
+    #calib { padding: 12px; padding-right: 190px; }
+    #calib .card { padding: 14px; }
+    #cal-hand { font-size: 48px; margin: 0; }
+    #cal-text { font-size: 20px; }
+    #start, #over { align-items: start; overflow: auto; }
+    #start .card { padding: 18px; }
+    #start h1 { font-size: 36px; }
+    #start p { font-size: 13px; line-height: 1.6; }
+    #over h1 { font-size: 34px; }
+  }
+  /* 直放時法術按鈕兩排、攝影機移到上方 */
+  @media (max-width: 520px) {
+    #legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #book { right: max(8px, env(safe-area-inset-right)); }
+    #cam { bottom: auto; top: 70px; width: 130px; }
+    #top { width: calc(100vw - 110px); left: max(8px, env(safe-area-inset-left)); transform: none; }
+    #calib { padding-right: 12px; padding-top: 220px; }
+  }
+</style>
+<link rel="stylesheet" href="art.css?v=85d4efda">
+<link rel="stylesheet" href="progression.css?v=d87ad777">
+<link rel="stylesheet" href="toolbar.css?v=f2ea0a5c">
+<link rel="stylesheet" href="inventory.css?v=inventory-save-v27">
+<link rel="stylesheet" href="casting-banner.css?v=dc30ed60">
+<link rel="stylesheet" href="hit-feedback.css?v=dc30ed60">
+<link rel="stylesheet" href="stages.css?v=4356f08d">
+<link rel="stylesheet" href="stage-loading.css?v=gesture-check-v28">
+<link rel="stylesheet" href="results-v24.css?v=25b69073">
+<link rel="stylesheet" href="stage-map.css?v=089280e6">
+<link rel="preload" as="image" href="art/critical/starburst.webp">
+<link rel="stylesheet" href="music-controls-v25.css">
+</head>
+<body data-ranking="unavailable">
+  <div id="stage"></div>
+  <div id="flash"></div>
+  <div id="dmg-layer"></div>
+  <div id="lock-mark" class="hidden" aria-hidden="true"><span>鎖定</span></div>
+
+  <header id="play-toolbar" class="panel" aria-label="戰鬥工具列">
+  <section id="top" aria-label="戰鬥狀態">
+    <h2>結界生命</h2>
+    <div id="stage-label">第一關・風蝕遺谷</div>
+    <div id="target-element" class="hidden" aria-label="目前目標的屬性弱點"></div>
+    <div id="hp"><div id="hp-fill"></div><div id="hp-text"></div></div>
+    <div id="stats"><span>時間 <b id="time">0:00</b></span><span>擊破 <b id="kills">0</b></span><span>分數 <b id="score">0</b></span></div>
+    <div id="progress-hud">
+      <button id="progress-level" type="button" title="角色配點">Lv. 1</button>
+      <progress id="progress-xp" aria-label="升級經驗" max="28" value="0"></progress>
+      <span id="progress-xp-text">0 / 28 XP</span>
+    </div>
+  </section>
+  <div id="cam" class="hidden">
+    <div class="view">
+      <video id="video" playsinline muted></video>
+      <canvas id="overlay"></canvas>
+      <svg id="hold-ring" viewBox="0 0 60 60"><circle class="bg" cx="30" cy="30" r="26"/><circle class="fg" cx="30" cy="30" r="26"/></svg>
+    </div>
+    <div id="gesture-label">未偵測到手</div>
+  </div>
+  <div class="toolbar-right">
+    <button id="btn-items" type="button" aria-haspopup="dialog"><span aria-hidden="true">◇</span>物品</button>
+    <details id="game-settings">
+      <summary id="btn-settings"><span aria-hidden="true">⚙</span> 設定</summary>
+      <div id="settings-panel" class="panel">
+        <h2>遊戲設定</h2>
+        <label class="settings-quality" for="quality-mode">畫質
+          <select id="quality-mode"><option value="auto">自動</option><option value="high">清晰</option><option value="medium">平衡</option><option value="low">省效能</option></select>
+        </label>
+        <p id="graphics-status" style="margin:0 0 4px;color:#c9ddd2;font-size:.8rem"></p>
+        <label class="settings-hit-haptics" for="music-enabled"><span>背景音樂</span><input id="music-enabled" type="checkbox" checked></label>
+        <div class="settings-music-volume">
+          <label for="music-volume">音樂音量</label><output id="music-volume-value" for="music-volume">80%</output>
+          <input id="music-volume" type="range" min="0" max="100" step="1" value="80" aria-valuetext="80%">
+        </div>
+        <button type="button" id="btn-lite-graphics" class="mini hidden">切換相容畫面</button>
+        <p id="music-status" style="margin:2px 0 0;color:#c9ddd2;font-size:.75rem" role="status"></p>
+        <section id="camera-settings" class="hidden" aria-labelledby="camera-settings-title">
+          <h3 id="camera-settings-title">手勢偵測</h3>
+          <label class="lock-option camera-lock"><input id="cam-auto-lock" type="checkbox" checked>單手自動鎖敵</label>
+          <div class="hand-row" data-side="Left"><div class="head"><span class="lr">左手</span><span class="g">未入鏡</span></div><i class="pbar"></i><div class="chips"><i>拇<small></small></i><i>食<small></small></i><i>中<small></small></i><i>無<small></small></i><i>小<small></small></i></div></div>
+          <div class="hand-row" data-side="Right"><div class="head"><span class="lr">右手</span><span class="g">未入鏡</span></div><i class="pbar"></i><div class="chips"><i>拇<small></small></i><i>食<small></small></i><i>中<small></small></i><i>無<small></small></i><i>小<small></small></i></div></div>
+          <div id="calib-bar"><span id="calib-state"></span><button id="btn-swap" class="mini" title="切換哪隻手瞄準、哪隻手施法">⇄ 右手施法</button><button id="btn-calib" class="mini primary">🎯 校準</button><button id="btn-reset" class="mini" title="恢復預設門檻">↺</button></div>
+          <div id="aim-bar"><span id="manual-aim"><button id="btn-flip" class="mini" title="手往左、準心卻往右時按這個"></button><select id="sel-depth" title="遠近要怎麼控制"></select></span><select id="sel-push" style="flex-basis:100%" title="施法手往鏡頭推多少才算發射；常常誤發就調低，推了沒反應就調高"></select></div>
+        </section>
+      </div>
+    </details>
+    <button id="btn-music-retry" class="hidden" type="button">啟用音樂</button>
+  </div>
+    <section id="boss-hud" class="hidden" aria-label="首領狀態">
+      <div class="boss-line"><strong id="boss-name"></strong><span id="boss-action"></span><span id="boss-hp-text"></span></div>
+      <progress id="boss-hp" max="1" value="1" aria-label="首領生命"></progress>
+    </section>
+  </header>
+  <div id="combo"></div>
+  <div id="banner"></div>
+  <div id="casting-banner" hidden>
+    <img class="cast-emblem" width="96" height="96" alt="">
+    <div class="cast-text"><span class="cast-kind"></span><strong class="cast-title"></strong></div>
+  </div>
+
+  <div id="book" class="panel">
+    <h3>魔導書</h3>
+    <ul id="legend"></ul>
+  </div>
+  <div id="hint"></div>
+
+  <div id="calib" class="hidden">
+    <div class="card panel">
+      <div id="cal-step"></div>
+      <div id="cal-hand"></div>
+      <div id="cal-text"></div>
+      <div id="cal-bar"><i></i></div>
+      <div id="cal-sub"></div>
+      <div id="cal-result"></div>
+      <div class="btns">
+        <button id="cal-cancel">取消</button>
+        <button id="cal-redo" class="hidden">重新校準</button>
+        <button id="cal-export" class="hidden" title="下載這次量到的數據">匯出數據</button>
+        <button id="cal-done" class="primary hidden">開始戰鬥</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="start">
+    <div class="card panel">
+      <h1>手勢魔塔</h1>
+      <button id="stage-start-select" class="stage-entry-trigger" aria-haspopup="dialog" aria-controls="stage-map" aria-expanded="false" type="button" disabled>
+        <img class="stage-entry-image" alt="" width="72" height="48">
+        <span class="stage-entry-copy"><span class="stage-entry-kicker">開始關卡</span><strong class="stage-entry-value">讀取進度中…</strong></span>
+        <span class="stage-entry-action" aria-hidden="true">選關</span>
+      </button>
+      <div class="profile-row">
+        <p id="player-profile" class="player-profile" aria-label="角色進度"></p>
+        <button id="btn-training-menu" type="button" disabled>角色配點</button>
+      </div>
+      <div class="menu-spells" aria-hidden="true">
+        <span class="spell-icon" data-spell="open"></span>
+        <span class="spell-icon" data-spell="point"></span>
+        <span class="spell-icon" data-spell="victory"></span>
+        <span class="spell-icon" data-spell="horns"></span>
+        <span class="spell-icon" data-spell="thumbs"></span>
+        <span class="spell-icon" data-spell="fist"></span>
+      </div>
+      <div class="mode">
+        <label class="lock-option"><input id="auto-lock" type="checkbox" checked aria-describedby="mode-help">單手自動鎖敵</label>
+        <p id="mode-help"></p>
+      </div>
+      <div class="btns">
+        <button id="btn-cam" class="primary" disabled>開啟攝影機開始</button>
+        <button id="btn-kbd" disabled>鍵盤滑鼠玩</button>
+        <button id="btn-rank" disabled>排行榜</button>
+      </div>
+      <div id="startup-load" data-load-mode="game" data-load-ready="false">
+        <div class="load-caption" role="status"><span class="load-spinner" aria-hidden="true"></span><strong data-load-phase>載入遊戲程式…</strong></div>
+        <div class="load-meter">
+          <progress data-load-progress max="5" value="0" aria-label="已完成的載入步驟"></progress>
+          <small data-load-count>已完成 0／5 步驟</small>
+        </div>
+      </div>
+      <div id="status" role="status"></div>
+    </div>
+  </div>
+
+  <dialog id="stage-map" aria-labelledby="stage-map-title" aria-describedby="stage-map-hint">
+    <header class="stage-map-head">
+      <div><h2 id="stage-map-title">選擇關卡</h2><p id="stage-map-hint">通過一關，即可解鎖下一關。</p></div>
+      <button class="stage-map-close" type="button">關閉</button>
+    </header>
+    <div class="stage-map-grid" aria-label="六個關卡"></div>
+  </dialog>
+
+  <section id="stage-loading" class="hidden" role="dialog" aria-modal="true" aria-labelledby="stage-load-title">
+    <div class="stage-load-card">
+      <h2 id="stage-load-title" tabindex="-1" data-stage-load-title>關卡準備中</h2>
+      <p role="status" data-stage-load-status>載入場景與戰鬥素材…</p>
+      <canvas data-stage-camera-preview width="240" height="150" hidden aria-label="進關用攝影機預覽"></canvas>
+      <progress value="0" max="6" aria-label="進關準備進度"></progress>
+      <small data-stage-load-count></small>
+      <div data-stage-load-actions hidden>
+        <button type="button" data-stage-load-retry>重試載入</button>
+        <button type="button" data-stage-load-back>返回</button>
+        <button type="button" data-stage-load-keyboard hidden>改用觸控或鍵盤</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" class="hidden" aria-labelledby="over-title">
+    <div class="card panel result-card">
+      <header class="result-hero">
+        <span class="result-emblem" aria-hidden="true">✦</span>
+        <h1 id="over-title" tabindex="-1">結界破碎</h1>
+        <p id="result-stage"></p>
+        <span class="defeat-kicker" aria-hidden="true">本局結算</span>
+      </header>
+      <div class="result-body">
+        <dl id="over-stats" class="result-stats" aria-label="本局累計成績">
+          <div><dt id="result-label-kills">擊破</dt><dd id="result-kills"></dd></div>
+          <div><dt id="result-label-score">分數</dt><dd id="result-score"></dd></div>
+          <div><dt id="result-label-time">總時間</dt><dd id="result-time"></dd></div>
+        </dl>
+        <div id="stage-reward" class="result-reward" hidden>
+          <img id="result-loot-art" alt="" width="54" height="54" hidden>
+          <div class="result-loot-copy">
+            <span id="result-loot-kicker">首領戰利品</span>
+            <strong id="result-loot-name"></strong>
+            <small id="result-loot-meta"></small>
+          </div>
+        </div>
+        <p id="stage-unlock-note" hidden></p>
+        <div class="btns result-actions">
+          <button id="btn-next-stage" class="primary hidden" type="button">前往下一關</button>
+          <button id="btn-again" class="primary" type="button">重打第一關</button>
+          <button id="btn-review-loot" class="hidden" type="button">查看戰利品</button>
+          <button id="btn-back-to-stages" type="button">重新選關</button>
+        </div>
+        <form id="rank-form" autocomplete="off">
+          <input id="rank-name" maxlength="12" placeholder="輸入名字，登上排行榜" enterkeyhint="send" aria-label="排行榜名字">
+          <button id="btn-submit" type="submit">送出成績</button>
+        </form>
+        <p id="rank-msg" aria-live="polite"></p>
+        <div id="over-board"></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="rank-panel" class="hidden">
+    <div class="card panel">
+      <h2>🏆 排行榜</h2>
+      <div id="board">
+        <div class="rank-tabs">
+          <span class="seg"><button type="button" data-board="gesture">✋ 手勢</button><button type="button" data-board="other">⌨️ 鍵盤／觸控</button></span>
+          <span class="seg"><button type="button" data-range="all">總排行</button><button type="button" data-range="today">今日</button></span>
+        </div>
+        <ol id="rank-list"></ol>
+        <p id="rank-empty"></p>
+      </div>
+      <div class="btns"><button id="btn-rank-close">關閉</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="js-354e097b/main.js"></script>
+</body>
+</html>

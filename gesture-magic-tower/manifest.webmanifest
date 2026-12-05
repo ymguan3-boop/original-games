@@ -1,0 +1,14 @@
+{
+  "name": "手勢魔塔",
+  "short_name": "手勢魔塔",
+  "description": "用手勢施法的 3D 塔防小遊戲",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a1819",
+  "theme_color": "#0a1819",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,135 @@
+/* A single, compact HUD row: status / camera / controls. */
+#play-toolbar {
+  --toolbar-top: max(7px, env(safe-area-inset-top));
+  position: fixed;
+  z-index: 6;
+  inset: var(--toolbar-top) max(8px, env(safe-area-inset-right)) auto max(8px, env(safe-area-inset-left));
+  width: auto;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: 6px 9px;
+  display: grid;
+  --toolbar-actions: clamp(74px, 10vw, 94px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--toolbar-actions);
+  gap: clamp(5px, 1.5vw, 12px);
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+#play-toolbar #top {
+  grid-column: 1; grid-row: 1;
+  position: static; width: 100%; max-width: 285px; min-width: 0;
+  padding: 0; transform: none;
+}
+#play-toolbar #top h2 {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#play-toolbar #hp { height: 15px; }
+#play-toolbar #hp-text { font-size: 10px; line-height: 13px; }
+#play-toolbar #hp-fill.is-critical {
+  background: linear-gradient(90deg, #ad1728, #ff5667);
+  box-shadow: 0 0 9px #ff5369;
+}
+#play-toolbar #stats {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  column-gap: .45em; row-gap: 0; margin-top: 3px;
+  font-size: clamp(9px, 2.65vw, 12px); line-height: 1.28;
+}
+#play-toolbar #stats span { white-space: nowrap; }
+#play-toolbar #progress-hud {
+  grid-template-columns: auto minmax(10px, 1fr) auto;
+  font-size: clamp(9px, 2.65vw, 12px); gap: 4px; margin-top: 5px;
+}
+#play-toolbar #progress-xp { height: 5px; }
+#play-toolbar .toolbar-right {
+  grid-column: 3; grid-row: 1; display: grid; gap: 4px;
+  width: 100%; justify-self: end;
+}
+#play-toolbar #cam {
+  grid-column: 2; grid-row: 1; justify-self: center;
+  position: static; width: 100%; max-width: 290px; min-width: 0;
+  max-height: none; overflow: visible; padding: 0; margin: 0;
+}
+#play-toolbar #cam .view { width: 100%; aspect-ratio: 1.79; max-height: min(115px, 21svh); border-radius: 7px; }
+#play-toolbar #hold-ring { top: 3px; right: 3px; width: 25px; height: 25px; pointer-events: none; }
+#play-toolbar #gesture-label {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  min-height: 0; max-height: 2.4em; margin: 2px 0 0; overflow: hidden;
+  overflow-wrap: anywhere; text-align: center;
+  font-size: clamp(10px, 2.8vw, 12px); line-height: 1.2;
+}
+#btn-items, #btn-settings {
+  box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px;
+  width: 100%; min-height: 32px; padding: 3px 5px; white-space: nowrap;
+  font: 700 clamp(12px, 3.4vw, 14px) 'Noto Sans TC', sans-serif;
+}
+#btn-items { color: #fff0be; border-color: #ac935c; }
+#btn-items > span { color: #e2c689; font-size: .9em; }
+#btn-settings {
+  list-style: none; border-radius: 8px; cursor: pointer; touch-action: manipulation;
+  background: #172f30; color: #e3f1ef; border: 1px solid #77939280;
+}
+#btn-settings::-webkit-details-marker { display: none; }
+#btn-settings:hover, #game-settings[open] #btn-settings { background: #264747; }
+#btn-settings:focus-visible { outline: 2px solid #ffe09c; outline-offset: 2px; }
+#settings-panel {
+  position: absolute; z-index: 2; inset: calc(100% + 5px) 0 auto auto;
+  width: min(100%, 310px); max-height: min(375px, max(90px, calc(100dvh - 110px)));
+  overflow: auto; overscroll-behavior: contain;
+  padding: 12px; box-shadow: 0 12px 28px #020908b8; background: #102122;
+}
+#settings-panel h2, #settings-panel h3 { margin: 0 0 6px; font: 700 .875rem 'Noto Sans TC', sans-serif; color: #eee3be; }
+#settings-panel .settings-quality { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: .875rem; }
+#quality-mode {
+  font: inherit; max-width: 76%; min-height: 32px; padding: 4px 24px 4px 8px;
+  appearance: none; color-scheme: dark; color: #e7f1eb; border: 1px solid #69827d; border-radius: 7px;
+  background: linear-gradient(45deg, transparent 50%, #d5e7df 50%) calc(100% - 12px) 52% / 5px 5px no-repeat,
+              linear-gradient(135deg, #d5e7df 50%, transparent 50%) calc(100% - 7px) 52% / 5px 5px no-repeat #172f30;
+}
+#camera-settings { margin-top: 10px; padding-top: 10px; border-top: 1px solid #69827d66; }
+#camera-settings.auto-lock .hand-row:not(.present) { display: none; }
+#camera-settings #calib-bar { flex-wrap: wrap; }
+#play-toolbar:not(:has(#cam:not(.hidden))) #top { grid-column: 1 / 3; }
+#combo { top: calc(max(7px, env(safe-area-inset-top)) + 153px); }
+body:has(#cam.hidden) #combo { top: calc(max(7px, env(safe-area-inset-top)) + 91px); }
+body:has(#calib:not(.hidden)) #play-toolbar { z-index: 16; }
+body:has(#calib:not(.hidden)) #settings-panel { display: none; }
+body:has(#calib:not(.hidden)) #play-toolbar .toolbar-right { pointer-events: none; }
+#calib { padding: max(151px, calc(env(safe-area-inset-top) + 139px)) 12px 12px; overflow: auto; }
+
+@media (max-width: 520px) {
+  #play-toolbar { --toolbar-actions: clamp(63px, 19vw, 76px); padding: 4px 5px; }
+  #play-toolbar #cam .view { max-height: none; }
+  #combo { top: calc(max(7px, env(safe-area-inset-top)) + 129px); }
+  #calib { padding-top: max(129px, calc(env(safe-area-inset-top) + 119px)); }
+}
+@media (max-width: 345px) {
+  #play-toolbar #stats { column-gap: 2px; font-size: 8.5px; }
+  #play-toolbar #progress-hud { font-size: 8.5px; }
+}
+
+
+/* Completed phases, not speculative byte percentages. */
+#startup-load {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 45%);
+  align-items: center; gap: 9px; min-width: 0; margin-top: 9px; padding: 7px 8px;
+  border: 1px solid #94cbb36b; border-radius: 8px;
+  color: #f0fbf1; background: #122b28e8;
+  font-size: clamp(11px, 3vw, 13px); line-height: 1.35;
+}
+#startup-load .load-caption { display:flex; align-items: baseline; gap: 5px; overflow-wrap: anywhere; }
+#startup-load .load-meter { min-width: 0; display: grid; }
+#startup-load progress { width: 100%; height: 8px; border-radius: 99px; accent-color: #8feac3; overflow: hidden; background: #325653; border: 0; }
+#startup-load progress::-webkit-progress-bar { background: #325653; border-radius: 99px; }
+#startup-load progress::-webkit-progress-value { background: linear-gradient(90deg, #53a896, #b8f1cc); border-radius: 99px; }
+#startup-load progress::-moz-progress-bar { background: #8feac3; border-radius: 99px; }
+#startup-load small { display: block; margin-top: 4px; color: #bfd7cc; font-size: 11px; }
+.load-spinner {
+  display: inline-block; width: 10px; height: 10px; flex: none;
+  border: 2px solid #8ec3b258; border-top-color: #b4fae3; border-radius: 50%;
+  animation: startup-spin .85s linear infinite;
+}
+#startup-load[data-load-ready="true"] .load-spinner { animation: none; border-color: #b4fae3; }
+#start #status:not(:empty) { color: #ffd0d8; }
+@keyframes startup-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .load-spinner { animation: none; } }
