@@ -1,0 +1,312 @@
+{
+  "engineFormat": "V22-monster-action-atlas-hd",
+  "view": "front",
+  "cellSize": [
+    224,
+    224
+  ],
+  "columns": 9,
+  "slotsPerCreature": 16,
+  "indexing": "row-major-linear",
+  "anchor": [
+    112,
+    218
+  ],
+  "offsets": {
+    "walk": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "attack": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "hit": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "bossSpecial": [
+      12,
+      13,
+      14
+    ],
+    "reservedBlank": [
+      15
+    ]
+  },
+  "hitMedia": "The clean newly-illustrated alpha PNG sheets only, no embedded incoming arrow, projectile or preview overlay. Archer may keep bow and quiver.",
+  "stages": [
+    {
+      "stage": 1,
+      "area": "風蝕遺谷",
+      "sheet": "stage-1-hd.webp",
+      "size": [
+        2016,
+        1792
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "哥布林斥候",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "哥布林法師",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "哥布林蠻兵",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "哥布林王",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 51,
+      "bytes": 1125754,
+      "sources": {
+        "walk": "第1關-風蝕遺谷-正面走路-亮版.png",
+        "attack": "第1關-風蝕遺谷-正面攻擊修正版.png",
+        "hit": "第1關-風蝕遺谷-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第1至2關-角色.png"
+      }
+    },
+    {
+      "stage": 2,
+      "area": "月棘幽林",
+      "sheet": "stage-2-hd.webp",
+      "size": [
+        2016,
+        1792
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "暮牙狼人",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "月棘巫狼",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "月影獵狼",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "月棘守衛",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 51,
+      "bytes": 895550,
+      "sources": {
+        "walk": "第2關-月棘幽林-正面走路-亮版.png",
+        "attack": "第2關-月棘幽林-正面攻擊修正版.png",
+        "hit": "第2關-月棘幽林-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第1至2關-角色.png"
+      }
+    },
+    {
+      "stage": 3,
+      "area": "熔岩裂境",
+      "sheet": "stage-3-hd.webp",
+      "size": [
+        2016,
+        1792
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "熔岩石兵",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "黑曜投焰像",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "熔核巨像",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "熔岩王衛",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 51,
+      "bytes": 987290,
+      "sources": {
+        "walk": "第3關-熔岩裂境-正面走路-亮版.png",
+        "attack": "第3關-熔岩裂境-正面攻擊修正版.png",
+        "hit": "第3關-熔岩裂境-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第3至4關-角色.png"
+      }
+    },
+    {
+      "stage": 4,
+      "area": "星霜高原",
+      "sheet": "stage-4-hd.webp",
+      "size": [
+        2016,
+        2016
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "霜牙雪獸",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "冰晶射手",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "霜岩巨像",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "雪帽哥布林",
+          "role": "mob"
+        },
+        {
+          "index": 4,
+          "name": "永霜王衛",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 63,
+      "bytes": 1245950,
+      "sources": {
+        "walk": "第4關-星霜高原-正面走路-亮版.png",
+        "attack": "第4關-星霜高原-正面攻擊修正版.png",
+        "hit": "第4關-星霜高原-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第3至4關-角色.png"
+      }
+    },
+    {
+      "stage": 5,
+      "area": "雷鳴天城",
+      "sheet": "stage-5-hd.webp",
+      "size": [
+        2016,
+        2016
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "逐雷巡行機",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "引雷術機",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "天城鐵衛",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "導雷機器人",
+          "role": "mob"
+        },
+        {
+          "index": 4,
+          "name": "天穹雷王",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 63,
+      "bytes": 1337550,
+      "sources": {
+        "walk": "第5關-雷鳴天城-正面走路-亮版.png",
+        "attack": "第5關-雷鳴天城-正面攻擊修正版.png",
+        "hit": "第5關-雷鳴天城-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第5至6關-角色.png"
+      }
+    },
+    {
+      "stage": 6,
+      "area": "星蝕王庭",
+      "sheet": "stage-6-hd.webp",
+      "size": [
+        2016,
+        2016
+      ],
+      "monsters": [
+        {
+          "index": 0,
+          "name": "星蝕戰偶",
+          "role": "mob"
+        },
+        {
+          "index": 1,
+          "name": "虛空瞳偶",
+          "role": "mob"
+        },
+        {
+          "index": 2,
+          "name": "影曜追偶",
+          "role": "mob"
+        },
+        {
+          "index": 3,
+          "name": "星蝕魔偶",
+          "role": "mob"
+        },
+        {
+          "index": 4,
+          "name": "星蝕君主",
+          "role": "boss"
+        }
+      ],
+      "nonemptyFrames": 63,
+      "bytes": 1392318,
+      "sources": {
+        "walk": "第6關-星蝕王庭-正面走路-亮版.png",
+        "attack": "第6關-星蝕王庭-正面攻擊修正版.png",
+        "hit": "第6關-星蝕王庭-正面受擊重新繪製SpriteSheet.png",
+        "boss": "魔王特殊攻擊-第5至6關-角色.png"
+      }
+    }
+  ],
+  "wave": {
+    "sheet": "wave.webp",
+    "size": [
+      1760,
+      636
+    ],
+    "cellSize": [
+      220,
+      106
+    ],
+    "columns": 8,
+    "rows": 6,
+    "anchor": [
+      110,
+      87
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+#progress-hud {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: auto minmax(26px,1fr) auto;
+  align-items: center;
+  gap: 7px;
+  color: #eddda8;
+  font-size: clamp(10px, 2.7vw, 13px);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+#progress-level { color: #fff0bd; white-space: nowrap; }
+#progress-xp-text { color: #dcd0ab; white-space: nowrap; }
+#progress-xp {
+  width: 100%;
+  height: 7px;
+  accent-color: #efc36a;
+  color: #efc36a;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #293730;
+}
+#progress-xp::-webkit-progress-bar { background: #293730; }
+#progress-xp::-webkit-progress-value { background: linear-gradient(90deg, #caaa61, #ffe5a3); }
+#progress-xp::-moz-progress-bar { background: linear-gradient(90deg, #caaa61, #ffe5a3); }
+#start .player-profile {
+  margin: 0 0 10px; color: #ffdf9c; line-height: 1.5; font-size: .875rem;
+}
+
+#progress-level {
+  border: 1px solid #a9925d78; border-radius: 5px; background: #152725;
+  padding: 2px 4px; color: #fff0bd; font: 700 1em/1.3 'Noto Sans TC', sans-serif;
+  min-width: 0; white-space: nowrap; position: relative;
+}
+#progress-level.has-points { border-color: #e8c26e; color: #fff3be; }
+#progress-level.has-points::after {
+  content: ''; position: absolute; right: -3px; top: -3px; width: 6px; height: 6px;
+  background: #ffe9a0; box-shadow: 0 0 7px #ffdc7f; border-radius: 50%;
+}
+#progress-level:focus-visible, #training-dialog button:focus-visible { outline: 2px solid #fff2ae; outline-offset: 2px; }
+#start .profile-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 10px; }
+#start .profile-row .player-profile { margin: 0; }
+#btn-training-menu { padding: 6px 10px; font-size: .875rem; white-space: nowrap; }
+#training-dialog {
+  width: min(31rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px);
+  overflow: auto; overscroll-behavior: contain; padding: clamp(12px, 4vw, 26px);
+  background: #14231b url('./art/inventory/panel.webp') center/100% 100% no-repeat;
+  border: 1px solid #ae935f; border-radius: 15px; color: #e5f0e5;
+  box-shadow: 0 18px 50px #020705d0;
+}
+#training-dialog::backdrop { background: #020a08cc; }
+#training-dialog h2 { margin: 0; color: #ffe7ac; font: 900 clamp(1.4rem, 5vw, 1.9rem) 'Noto Serif TC', serif; }
+#training-dialog p { margin: 8px 0; font-size: .875rem; line-height: 1.5; }
+#training-dialog .training-points { color: #ffdf98; font-weight: 700; }
+.training-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.training-skills { display: grid; gap: 7px; }
+.training-row {
+  display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 8px;
+  padding: 7px; border-radius: 10px; border: 1px solid #ae935f69; background: #172721b0;
+}
+.training-row img { width: 42px; height: 42px; object-fit: contain; }
+.training-row strong, .training-row small { display: block; }
+.training-row small { margin-top: 2px; color: #c4d7cb; line-height: 1.4; }
+#training-dialog button {
+  min-height: 38px; padding: 5px 8px; font-size: .875rem; white-space: nowrap;
+  background: #183222 url('./art/inventory/positive.webp') center/cover; border-color: #bfa475;
+}
+#training-dialog button:enabled:hover { outline: 1px solid #ffdfa4; }
+#training-dialog button:disabled { opacity: .58; }
+#training-dialog .training-close { background: #39271a url('./art/inventory/warning.webp') center/cover; }

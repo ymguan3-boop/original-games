@@ -1,0 +1,60 @@
+/* Closed selector stays compact; opening it replaces Android's system menu. */
+#start .stage-entry-trigger {
+  margin:.68rem auto .8rem; width:min(100%,27rem); min-height:62px;
+  padding:.35rem .5rem; display:grid; grid-template-columns:58px minmax(0,1fr) auto;
+  gap:.62rem; align-items:center; text-align:left;
+  border:1px solid #aa9366a1; border-radius:11px; background:linear-gradient(130deg,#1f3e38,#102628);
+  color:#fff1d5;
+}
+.stage-entry-image { width:58px; height:45px; object-fit:cover; border-radius:7px; border:1px solid #ddbc7f61; }
+.stage-entry-image:not([src]) { visibility:hidden; }
+.stage-entry-copy { display:grid; gap:.14rem; min-width:0; }
+.stage-entry-kicker { font-size:.75rem; line-height:1.25; color:#c4d5cc; }
+.stage-entry-value { font-size:clamp(.9rem,4vw,1.05rem); line-height:1.23; }
+.stage-entry-action { padding:.25rem .48rem; border:1px solid #a9956a7d; border-radius:6px; font-size:.78rem; color:#ffe9b8; }
+.stage-entry-trigger:focus-visible, #stage-map button:focus-visible { outline:2px solid #ffe6a0; outline-offset:2px; }
+
+#stage-map {
+  width:min(94vw,590px); max-width:100%; max-height:90dvh; overflow:auto; overscroll-behavior:contain;
+  padding:clamp(12px,3.8vw,19px); margin:auto; color-scheme:dark;
+  color:#f7ecce; background:linear-gradient(150deg,#203c36,#101e22 70%);
+  border:1px solid #b79d67; border-radius:16px; box-shadow:0 24px 72px #030b0ccc;
+}
+#stage-map::backdrop { background:#021011d1; }
+.stage-map-head { display:flex; gap:.55rem; align-items:start; justify-content:space-between; margin-bottom:.75rem; }
+.stage-map-head h2 { margin:0 0 .28rem; color:#ffebb8; font:900 clamp(1.25rem,5vw,1.65rem)/1.2 'Noto Serif TC',serif; }
+.stage-map-head p { margin:0; color:#d0ddce; font-size:.84rem; line-height:1.3; }
+#stage-map .stage-map-close { flex:none; font:700 .83rem system-ui,sans-serif; padding:.45rem .62rem; min-height:40px; }
+.stage-map-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.55rem; }
+#stage-map .stage-map-card {
+  position:relative; isolation:isolate; width:100%; min-width:0; min-height:114px; padding:8px; aspect-ratio:1.34;
+  overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; align-items:start;
+  border:1px solid #a5b78d7d; border-radius:9px; background:#1a3935; color:#fff1d2; text-align:left;
+  box-shadow:0 3px 9px #08181770; line-height:1.2;
+}
+.stage-card-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.stage-map-card::before { content:""; position:absolute; inset:0; background:linear-gradient(0deg,#071815f8 2%,#071815cf 29%,#07181518 88%); z-index:-1; }
+.stage-card-details { order:2; display:grid; gap:.1rem; text-shadow:0 1px 4px #000; }
+.stage-card-chapter { font-size:.72rem; color:#deefdf; }
+.stage-card-title { font-size:clamp(.87rem,3.9vw,1rem); }
+.stage-card-status {
+  order:1; align-self:end; background:#0a251fec; color:#ceffd3; border:1px solid #9fdca272;
+  padding:.18rem .35rem; border-radius:.3rem; font:700 .68rem/1.12 system-ui,sans-serif; white-space:nowrap;
+}
+#stage-map .stage-map-card[data-state="locked"] { opacity:1; cursor:not-allowed; border-color:#8792867f; color:#e7e5dc; }
+.stage-map-card[data-state="locked"] .stage-card-image { filter:grayscale(.8) brightness(.63); }
+.stage-map-card[data-state="locked"] .stage-card-status { color:#e2dfcf; background:#191e24f2; border-color:#b4ae9270; }
+.stage-map-card[data-state="cleared"] .stage-card-status { color:#fff1b6; border-color:#e4b97383; background:#332810e8; }
+#stage-map .stage-map-card[aria-pressed="true"] {
+  border-color:#ffe59b; box-shadow:0 0 0 1px #ffe59b,0 3px 10px #08181790;
+}
+#stage-map .stage-map-card:not(:disabled):hover { border-color:#fad890; }
+@media(max-width:520px) {
+  .stage-map-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #stage-map .stage-map-card { aspect-ratio:1.52; }
+}
+@media(max-width:340px) {
+  #stage-map .stage-map-card { min-height:99px; }
+  #start .stage-entry-trigger { grid-template-columns:42px minmax(0,1fr) auto; gap:.42rem; }
+  .stage-entry-image { width:42px; }
+}

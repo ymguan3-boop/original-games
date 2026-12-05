@@ -1,0 +1,162 @@
+/* Victory art is decorative. Every interactive label is still live type. */
+#over { align-items:safe center; padding: clamp(10px,4vw,22px); background:#051112c9; }
+#over .result-card {
+  width:min(100%,530px); max-width:100%; max-height:calc(100dvh - clamp(20px,8vw,44px));
+  padding:0; text-align:left; overflow:auto; overscroll-behavior:contain;
+  color:#f3f0de; border:1px solid #baa46a99; border-radius:16px; background:#102120;
+  box-shadow:0 24px 64px #020c10b0;
+}
+#over .result-hero {
+  min-height:124px; display:grid; grid-template-columns:1fr; justify-items:center; align-content:center;
+  gap:4px; padding:16px 12px; text-align:center; border-bottom:1px solid #ad935c74;
+  background:linear-gradient(150deg,#392a32,#161d28);
+}
+#over[data-outcome="victory"] .result-hero {
+  background:linear-gradient(#07171628,#10212032 62%,#102120), url('art/results/victory.webp') center 45%/cover no-repeat #102120;
+}
+#over .result-emblem {
+  display:grid; place-items:center; width:1.85rem; height:1.85rem;
+  color:#ffe3a3; border:1px solid #d0a65b9c; border-radius:50%; background:#1d2f2b;
+  font-size:1rem; box-shadow:0 0 14px #d8ad5a43;
+}
+#over[data-outcome="defeat"] .result-emblem { visibility:hidden; height:.5rem; }
+#over #over-title {
+  margin:0; outline:none; font:900 clamp(1.65rem,7vw,2.5rem)/1.15 'Noto Serif TC',serif;
+  letter-spacing:.06em; color:#ffdeb2; text-shadow:0 2px 12px #060905;
+}
+#over[data-outcome="defeat"] #over-title { color:#ffb3ac; }
+#over #result-stage {
+  margin:0; font-size:.92rem; line-height:1.3; color:#dfdfc8; letter-spacing:.08em;
+}
+#over .result-body { display:grid; gap:.8rem; padding:clamp(12px,4vw,20px); }
+#over .result-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; margin:0; }
+#over .result-stats > div {
+  display:grid; justify-items:center; align-content:center; gap:.15rem; min-height:57px;
+  background:#182e2c; border:1px solid #91a68c49; border-radius:8px; text-align:center;
+}
+#over .result-stats dt { color:#cecdc0; font-size:.78rem; line-height:1.2; }
+#over .result-stats dd {
+  margin:0; color:#fff2ca; font-size:clamp(1rem,5vw,1.48rem); font-weight:800; line-height:1.17;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+#over #stage-reward[hidden], #over #stage-reward [hidden], #over #stage-unlock-note[hidden] { display:none; }
+#over #stage-reward {
+  --loot-tint:#e4cf9d;
+  display:flex; align-items:center; gap:10px; border:1px solid #ad935c84;
+  padding:9px 11px; color:#ffedc7; background:linear-gradient(120deg,#293022,#182620); border-radius:9px;
+}
+#over #stage-reward[data-drop="no"] { background:#172927; border-color:#8a9b885c; padding-block:8px; }
+#over #stage-reward[data-rarity="rare"] { --loot-tint:#a5e4ff; }
+#over #stage-reward[data-rarity="epic"] { --loot-tint:#e5b5ff; }
+#over #result-loot-art {
+  width:48px; height:48px; object-fit:contain; flex:none; border:1px solid #9a936563;
+  border-radius:6px; background:#111f20;
+}
+#over .result-loot-copy { display:grid; min-width:0; gap:2px; line-height:1.25; }
+#over #result-loot-kicker { color:#c7caba; font-size:.75rem; }
+#over #result-loot-name { color:#fff0cd; font-size:.97rem; overflow-wrap:anywhere; }
+#over #result-loot-meta { color:var(--loot-tint); font-size:.78rem; }
+#over #stage-unlock-note { margin:0; font-size:.84rem; color:#baf1ce; }
+#over .result-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:0; }
+#over .result-actions button {
+  margin:0; width:100%; min-width:0; min-height:44px; padding:7px 6px; font-size:clamp(.83rem,4vw,.95rem);
+}
+#over[data-completed="true"] #btn-back-to-stages { grid-column:1/-1; }
+#over[data-completed="true"] #stage-unlock-note {
+  color:#ffe8b2; background:#263329; border:1px solid #ad935c84;
+  border-radius:8px; padding:.55rem .65rem; line-height:1.45;
+}
+#over #rank-msg:empty, #over #over-board:empty { display:none; }
+#over #rank-msg { margin:0; }
+#over #rank-form { flex-wrap:wrap; margin:0; }
+#over #rank-form input { flex:1 1 135px; }
+#over #over-board { margin-top:0; }
+@media (max-height:500px) {
+  #over .result-hero { min-height:78px; padding:8px 12px; }
+  #over .result-emblem { display:none; }
+  #over .result-body { gap:.5rem; padding:10px; }
+  #over .result-stats > div { min-height:45px; }
+}
+
+/* Defeat has its own ImageGen header and a calmer, shorter action hierarchy. */
+#over[data-outcome="defeat"] {
+  padding: max(12px,env(safe-area-inset-top)) max(13px,env(safe-area-inset-right))
+           max(12px,env(safe-area-inset-bottom)) max(13px,env(safe-area-inset-left));
+  background:#070b10ce;
+}
+#over[data-outcome="defeat"] .result-card {
+  width:min(100%,482px);
+  max-height:calc(100dvh - 30px);
+  background:#151b20;
+  border:1px solid #a8875c9c;
+  border-radius:clamp(15px,4.2vw,23px);
+  box-shadow:0 25px 65px #01050dcc,0 1px 0 #cfac734f inset;
+}
+#over .defeat-kicker { display:none; }
+#over[data-outcome="defeat"] .result-hero {
+  position:relative;
+  min-height:clamp(141px,43vw,198px);
+  align-content:end;
+  justify-items:start;
+  gap:.24rem;
+  padding:34px clamp(16px,5vw,27px) 16px;
+  text-align:left;
+  border-bottom:1px solid #b4915e68;
+  background:
+    linear-gradient(0deg,#171a20 2%,#171a20e8 21%,#14161b8c 56%,#18151614 100%),
+    linear-gradient(90deg,#151619e0 0%,#15161978 48%,transparent 77%),
+    url('art/results/ward-shattered-v24.webp') center 41%/cover no-repeat #242427;
+}
+#over[data-outcome="defeat"] .result-emblem { display:none; }
+#over[data-outcome="defeat"] .defeat-kicker {
+  order:-1; display:block; margin:0 0 .15rem;
+  color:#ffdda0; font-size:.875rem; font-weight:700; letter-spacing:.12em;
+}
+#over[data-outcome="defeat"] #over-title {
+  color:#fff2de; letter-spacing:.055em; font-size:clamp(1.75rem,7vw,2.75rem);
+  text-shadow:0 2px 13px #130f11;
+}
+#over[data-outcome="defeat"] #result-stage {
+  color:#f2debe; font-size:1rem; letter-spacing:.08em;
+}
+#over[data-outcome="defeat"] .result-body {
+  gap:clamp(11px,3.8vw,16px); padding:clamp(13px,4vw,20px);
+}
+#over[data-outcome="defeat"] .result-stats { gap:clamp(5px,1.8vw,9px); }
+#over[data-outcome="defeat"] .result-stats > div {
+  min-height:clamp(59px,17vw,75px);
+  padding:6px 3px;
+  border-radius:10px; border:1px solid #bc995554;
+  background:linear-gradient(145deg,#29282c,#1f242b);
+}
+#over[data-outcome="defeat"] .result-stats dt {
+  color:#dfcfb6; font-size:.875rem; line-height:1.15; text-align:center;
+}
+#over[data-outcome="defeat"] .result-stats dd {
+  color:#fff2d8; font-size:clamp(1.1rem,5.5vw,1.65rem);
+}
+#over[data-outcome="defeat"] .result-actions { gap:clamp(6px,2vw,10px); }
+#over[data-outcome="defeat"] .result-actions button {
+  min-height:49px; font-size:clamp(.94rem,4.3vw,1.04rem); font-weight:800;
+  border-radius:9px;
+}
+#over[data-outcome="defeat"] #btn-again {
+  border:1px solid #ffe4a4; color:#221a13;
+  background:linear-gradient(180deg,#f5db9d,#dbab65); box-shadow:none;
+}
+#over[data-outcome="defeat"] #btn-back-to-stages {
+  color:#faead1; border:1px solid #b08f5c89; background:#242832;
+}
+#over[data-outcome="defeat"] .result-actions button:focus-visible {
+  outline:2px solid #fff4d8; outline-offset:3px;
+}
+#over[data-outcome="defeat"] #over-board {
+  border-top:1px solid #7c73584f; padding-top:12px;
+}
+/* Public static build has no online ranking, so suppress inactive tabs here only. */
+body[data-ranking="unavailable"] #over[data-outcome="defeat"] :is(#over-board,#rank-msg) { display:none; }
+@media (max-height:475px) {
+  #over[data-outcome="defeat"] .result-hero { min-height:108px; padding-top:11px; padding-bottom:10px; }
+  #over[data-outcome="defeat"] .result-stats > div { min-height:49px; }
+  #over[data-outcome="defeat"] .result-body { gap:9px; padding-block:10px; }
+}

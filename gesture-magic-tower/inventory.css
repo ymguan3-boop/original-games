@@ -1,0 +1,245 @@
+/* 物品介面與底部掉落通知，沿用既有墨綠、金色的魔導書風格。 */
+#btn-items { position: relative; }
+.inventory-count[hidden], .loot-ticker[hidden] { display: none !important; }
+#btn-items > .inventory-count {
+  position: absolute; right: 2px; top: 1px;
+  min-width: 15px; min-height: 15px; padding: 0 3px; border-radius: 9px;
+  font: 700 10px/15px system-ui, sans-serif; color: #092420; background: #c8efc7;
+  pointer-events: none;
+}
+.inventory-dialog {
+  color: #eef5e8; background: linear-gradient(155deg,#183632,#0a1c21 72%);
+  border: 1px solid #849884; border-radius: 15px; padding: clamp(12px,4vw,22px);
+  width: min(94vw,590px); max-height: min(83dvh,690px); overflow-y: auto; overscroll-behavior: contain;
+  box-shadow: 0 12px 64px #061417bf;
+}
+.inventory-dialog::backdrop { background: #030f12a8; }
+.inventory-dialog h2,.inventory-dialog h3,.inventory-dialog p { margin: 0; }
+.inventory-dialog h2 { font-size: 22px; color: #ffebb6; }
+.inventory-dialog h3 { font-size: 16px; color: #deeddd; margin-bottom: 7px; }
+.inventory-head { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; }
+.inventory-head p,.inventory-note { font-size: 13px; line-height: 1.45; color: #c2d0c4; margin-top: 4px; }
+.inventory-dialog button,.inventory-dialog select {
+  min-height: 36px; font: 600 13px system-ui,sans-serif; padding: 3px 10px;
+  color: #edf6e6; background: #243f36; border: 1px solid #8da89869; border-radius: 7px;
+}
+.inventory-dialog button:disabled { opacity: .52; }
+.inventory-dialog button:focus-visible,.inventory-dialog select:focus-visible,.inventory-dialog input:focus-visible,.inventory-rates summary:focus-visible { outline: 2px solid #ffda8f; outline-offset: 2px; }
+.inventory-close { flex: none; }
+.inventory-dialog section,.inventory-rates { margin-top: 14px; padding-top: 11px; border-top: 1px solid #adbf9c33; }
+.inventory-heal-row { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap: 5px; }
+.inventory-potions { color:#baf5d9; font-weight:650; }
+.inventory-check,.inventory-threshold-label { display:inline-flex; align-items:center; min-height:40px; gap:5px; margin-right:8px; font-size:14px; }
+.inventory-check input { accent-color: #8ae6ac; height:16px; width:16px; }
+.inventory-threshold { padding-inline: 6px !important; }
+.inventory-slots { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:5px; margin-bottom:12px; }
+.inventory-slot,.inventory-gear-row { background:#122a2b; border:1px solid #aabca736; border-radius:8px; padding:6px 8px; }
+.inventory-slot { min-height:64px; display:flex; flex-direction:column; align-items:flex-start; gap:4px; font-size:13px; }
+.inventory-slot button { min-height:28px; }
+.inventory-gear { display:grid; gap:5px; }
+.inventory-gear-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.inventory-gear-row button { flex:none; }
+.inventory-gear-info { min-width:0; }
+.inventory-gear-info small { display:block; color:#c8d0c6; line-height:1.4; font-size:12px; overflow-wrap:anywhere; }
+.inventory-gear-name { display:block; line-height:1.35; font-size:14px; }
+.inventory-empty,.inventory-rates small { color:#b5c6ba; font-size:13px; line-height:1.45; }
+.inventory-rates summary { color:#dfddbb; cursor:pointer; font-size:14px; }
+.inventory-rate-rows { margin-block:6px; display:grid; gap:3px; }
+.inventory-rate-row { display:flex; justify-content:space-between; gap:5px; color:#ccdacf; font-size:13px; }
+.inventory-rate-row span:last-child { text-align:right; }
+.loot-ticker {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: max(4px, env(safe-area-inset-bottom)); z-index: 22;
+  width: min(95vw,600px); min-height: 25px; display:flex; align-items:stretch;
+  overflow:hidden; pointer-events:none; color:#fff2c7;
+  border-radius:7px; background:#0a201fec; border:1px solid #c0bd8270;
+  font: 650 13px/23px 'Noto Sans TC', system-ui, sans-serif;
+}
+.loot-ticker-tag { padding:0 8px; color:#ffe199; background:#244441; flex:none; }
+.loot-ticker-window { min-width:0; flex:1; overflow:hidden; position:relative; }
+.loot-ticker-text { position:absolute; left:100%; white-space:nowrap; animation: loot-roll var(--ticker-duration,4400ms) linear forwards; }
+.loot-ticker.paused .loot-ticker-text { animation-play-state: paused; }
+@keyframes loot-roll { from {left:100%;transform:translateX(0);} to {left:0;transform:translateX(-100%);} }
+@media (max-width:760px), (max-height:520px) {
+  body #book { bottom: calc(max(4px, env(safe-area-inset-bottom)) + 30px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .loot-ticker-text { position:static; margin-left:6px; animation:none; white-space:normal; }
+}
+
+/* Illustrated satchel: textures support the status information, not replace it. */
+.inventory-dialog {
+  --inventory-ink: #fff7df;
+  --inventory-muted: #c6d2c5;
+  --inventory-trim: #ad9063;
+  color: var(--inventory-ink);
+  color-scheme: dark;
+  background: linear-gradient(163deg,#142622e6,#0b191cf7 73%), url('art/inventory/panel.webp') center/100% 100%, #12251f;
+  border: 1px solid var(--inventory-trim);
+  border-radius: 17px;
+  padding: clamp(13px, 4vw, 24px);
+  width: min(94vw, 615px);
+  max-height: min(87dvh, 730px);
+  scrollbar-color: #9f875d #13231d;
+  box-shadow: 0 12px 64px #030f12d9, inset 0 0 0 3px #c3a77622;
+}
+.inventory-dialog::backdrop { background: #081512be; }
+.inventory-head { align-items: start; }
+.inventory-head h2 { color: #ffebbe; letter-spacing: .04em; font-size: clamp(21px, 5vw, 27px); }
+.inventory-kicker { display: inline-block; margin-bottom: 3px; color: #e2bd7c; font-size: 11px; letter-spacing: .17em; }
+.inventory-head p,.inventory-note { color: var(--inventory-muted); }
+.inventory-dialog section,.inventory-rates { margin-top: 14px; padding-top: 13px; border-color: #c9ad764a; }
+.inventory-dialog h3 { color: #edd5a5; letter-spacing: .04em; }
+.inventory-dialog button,.inventory-dialog select,.inventory-rates summary,.inventory-check {
+  --tile: url('art/inventory/neutral.webp');
+  color: #fff3d9;
+  background: linear-gradient(180deg,#132522b0,#111d19de), var(--tile) center/cover, #21312a;
+  border: 1px solid #c1ae7e8f;
+  border-radius: 8px;
+}
+.inventory-dialog button { min-height: 40px; padding-inline: 12px; white-space: nowrap; }
+.inventory-dialog button:not(:disabled):hover,.inventory-dialog select:not(:disabled):hover,.inventory-rates summary:hover {
+  border-color: #f8d79a;
+  background: linear-gradient(180deg,#233c33a1,#172a22d4), var(--tile) center/cover, #32483a;
+}
+.inventory-dialog button:active:not(:disabled) { transform: translateY(1px); }
+.inventory-dialog button:disabled,.inventory-dialog select:disabled { opacity: .56; }
+.inventory-dialog .inventory-use, .inventory-dialog .inventory-equip {
+  --tile: url('art/inventory/positive.webp');
+  border-color: #a6d0a48f;
+  color: #efffe6;
+}
+.inventory-dialog .inventory-unequip {
+  --tile: url('art/inventory/warning.webp');
+  border-color: #d6a46d9c;
+  color: #fff0c7;
+}
+.inventory-dialog button:focus-visible,.inventory-dialog select:focus-visible,.inventory-dialog input:focus-visible,.inventory-rates summary:focus-visible {
+  outline: 2px solid #ffda8f; outline-offset: 2px;
+}
+.inventory-heal-row {
+  display: grid; grid-template-columns: minmax(0,1fr) max-content; align-items: center; gap: 10px;
+}
+.inventory-potion-description {
+  display:grid; grid-template-columns: auto minmax(0,1fr); align-content:center; align-items:center; gap: 0 10px;
+}
+.inventory-potion-description .inventory-item-art { grid-row: span 2; --art-size: 58px; }
+.inventory-potion-description h3 { margin: 0 0 2px; }
+.inventory-potions { color: #c5eed5; font-size: 13px; line-height: 1.36; }
+.inventory-heal-settings { display:flex; align-items:center; flex-wrap:wrap; gap:5px 8px; margin-top:9px; }
+.inventory-check { margin:0; padding:0 7px; gap:5px; min-height:40px; cursor:pointer; }
+.inventory-check input { accent-color:#a3e3ae; cursor:pointer; }
+.inventory-threshold-label { margin:0; min-height:40px; gap:4px; }
+.inventory-threshold { min-height:36px; }
+.inventory-note { flex-basis:100%; }
+.inventory-item-art {
+  --art-size: 49px;
+  width: var(--art-size); height: var(--art-size);
+  flex: none; display:grid; place-items:center; user-select:none; pointer-events:none;
+  border: 1px solid var(--rarity-edge, #b29d765c); border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 48%,#6b775c91,#152825ca 78%), url('art/inventory/neutral.webp') center/cover, #1e362c;
+  box-shadow: inset 0 0 0 2px #182b2266, 0 2px 7px #0a18178f;
+  overflow: hidden;
+}
+.inventory-item-art img { width:100%; height:100%; object-fit:contain; filter: drop-shadow(0 2px 3px #0c1512b8); }
+.inventory-item-art.is-muted { opacity:.47; filter:grayscale(.85); }
+.inventory-slots,.inventory-gear { gap: 7px; }
+.inventory-slot,.inventory-gear-row {
+  border:1px solid var(--rarity-edge,#b7aa7d56);
+  border-radius:10px; padding:8px 9px;
+  background: linear-gradient(145deg,#28453792,#101e20ec), url('art/inventory/neutral.webp') center/cover, #192b26;
+}
+.inventory-slot[data-rarity="fine"],.inventory-gear-row[data-rarity="fine"] { --rarity-edge:#77d59c89; }
+.inventory-slot[data-rarity="rare"],.inventory-gear-row[data-rarity="rare"] { --rarity-edge:#80cbff93; }
+.inventory-slot[data-rarity="epic"],.inventory-gear-row[data-rarity="epic"] { --rarity-edge:#d999ff9f; }
+.inventory-slot-title {
+  display:block; color:#f1dbaf; width:100%; padding-bottom:3px;
+  border-bottom:1px solid #d4bb8339; letter-spacing:.08em;
+}
+.inventory-slot { gap: 6px; }
+.inventory-slot button { min-height:38px; align-self:end; margin-top:auto; }
+.inventory-gear-info { display:flex; align-items:center; gap:8px; min-width:0; }
+.inventory-item-words { display:block; min-width:0; }
+.inventory-gear-info small { color:#cbd8cc; }
+.inventory-gear-name { color:#fff0cc; overflow-wrap:anywhere; }
+.inventory-gear-info .inventory-bonus { color:#c4f0cf; font-size:11px; }
+.inventory-rarity { font-weight:700; }
+.inventory-rates summary { padding:8px 10px; min-height:40px; line-height:22px; }
+.inventory-rate-rows { padding-inline:6px; }
+@media (max-width: 540px) {
+  .inventory-slots { grid-template-columns: minmax(0,1fr); }
+  .inventory-slot {
+    display:grid; grid-template-columns: minmax(0,1fr) auto; gap:4px 7px; align-items:center;
+    min-height:0;
+  }
+  .inventory-slot-title { grid-column:1/-1; }
+  .inventory-slot button { margin:0; align-self:center; }
+  .inventory-item-art { --art-size:43px; }
+}
+@media (max-width: 355px) {
+  .inventory-dialog { padding:11px; }
+  .inventory-heal-row { gap:5px; }
+  .inventory-potion-description { gap:0 6px; }
+  .inventory-potion-description .inventory-item-art { --art-size:43px; }
+  .inventory-dialog button { padding-inline:8px; }
+}
+
+/* Run-only potion shop and exact-quality equipment sales. */
+.inventory-shop, .inventory-bulk {
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:6px 12px; margin-top:9px; padding:7px 8px;
+  border:1px solid #dcb67a53; border-radius:10px; background:#132624c9;
+}
+.inventory-shop strong, .inventory-wallet { color:#f9df9e; font-size:13px; }
+.inventory-wallet { display:block; margin-top:3px; color:#e9ce9d; }
+.inventory-bulk label { display:flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:13px; }
+.inventory-dialog .inventory-buy {
+  --tile: url('art/inventory/positive.webp'); border-color:#a6d0a48f; color:#f1ffe8;
+}
+.inventory-dialog .inventory-sell, .inventory-dialog .inventory-bulk-sell, .inventory-dialog .inventory-sale-confirm {
+  --tile: url('art/inventory/warning.webp'); border-color:#d6a46d9c; color:#fff0c7;
+}
+.inventory-dialog .inventory-trade-hint { margin:4px 1px 7px; color:#bdcbbd; font-size:11px; }
+.inventory-dialog .inventory-trade-status { margin-block:5px; color:#d6f5bc; font-size:12px; overflow-wrap:anywhere; }
+.inventory-dialog .inventory-trade-status:empty { display:none; }
+.inventory-dialog .inventory-crit { color:#f8dc9f; margin:-3px 0 8px; font-size:13px; font-weight:700; }
+.inventory-dialog .inventory-crit:empty { display:none; }
+.inventory-gear-actions { display:flex; flex-direction:column; align-items:stretch; gap:4px; flex:none; }
+.inventory-gear-actions .inventory-trade-hint { margin:0; text-align:right; }
+.inventory-confirm-sale {
+  width:min(88vw, 350px); max-height:80dvh; overflow:auto;
+  padding:15px; border-radius:12px; border:1px solid #dfb77b;
+  color:#fff4d2; background:#172820; box-shadow:0 16px 48px #0c160dcc;
+}
+.inventory-confirm-sale::backdrop { background:#081110ba; }
+.inventory-confirm-sale .inventory-confirm-copy { overflow-wrap:anywhere; line-height:1.5; margin-bottom:12px; }
+.inventory-confirm-sale button + button { margin-left:5px; }
+@media(max-width:390px) {
+  .inventory-gear-actions button { font-size:12px; padding-inline:7px; min-height:38px; }
+}
+.inventory-rate-row .inventory-matchup { display:block; margin-top:2px; color:#b7f6df; }
+
+/* Rolled combat affix and optional compact equipped-item comparison. */
+.inventory-gear-info .inventory-element-affix {
+  display:block; margin:4px 0 2px; color:var(--affix-tint,#f4e6a6); font-weight:750; font-size:.82rem;
+}
+.inventory-dialog .inventory-gear-compare { display:block; margin:4px 0; font-size:.79rem; color:#e8d7ad; }
+.inventory-gear-compare summary { min-height:28px; line-height:28px; cursor:pointer; user-select:none; }
+.inventory-gear-compare summary:focus-visible { outline:2px solid #ffda8f; outline-offset:2px; }
+.inventory-gear-compare .inventory-compare-deltas { display:block; color:#ecdfc8; padding-bottom:3px; overflow-wrap:anywhere; }
+.inventory-rate-row .inventory-fine-rate { display:block; color:#7ee6ab; margin-block-start:2px; }
+
+/* Overall gear rating and optional automatic per-slot equipment. */
+.inventory-auto-equip-box {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:0 8px;
+  margin:4px 0 8px; padding:2px 8px 6px;
+  border:1px solid #a7d9b062; border-radius:9px; background:#23392c9c;
+}
+.inventory-auto-equip-box .inventory-check {padding-inline:0;font-weight:750;}
+.inventory-auto-equip-box .inventory-rating-total {color:#ffe8a7;font-size:.84rem;font-variant-numeric:tabular-nums;}
+.inventory-auto-equip-box p {grid-column:1/-1;margin:2px 0;font-size:.78rem;line-height:1.4;color:#d1e1d7;}
+.inventory-auto-equip-box .inventory-auto-equip-status {color:#b9f2c7;}
+.inventory-auto-equip-status:empty {display:none;}
+.inventory-gear-info .inventory-rating {display:block;color:#ffe0a0;font-size:.80rem;font-weight:750;margin:2px 0;}
+.inventory-save-status {margin:.5rem 0;color:#ffca9f;font-size:.85rem;line-height:1.4;}
+.inventory-save-status[hidden] {display:none;}
