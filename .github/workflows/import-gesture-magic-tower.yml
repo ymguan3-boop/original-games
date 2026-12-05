@@ -27,7 +27,7 @@ jobs:
               if p.is_absolute() or '..' in p.parts: raise ValueError(rel)
               for attempt in range(3):
                   try:
-                      url = origin + urllib.parse.quote(rel, safe='/')
+                      url = origin if rel == 'index.html' else origin + urllib.parse.quote(rel, safe='/')
                       with urllib.request.urlopen(url, timeout=45) as resp:
                           if resp.url != url: raise ValueError('Unexpected redirect for '+rel)
                           data = resp.read()
