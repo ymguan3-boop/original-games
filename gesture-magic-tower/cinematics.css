@@ -1,0 +1,9 @@
+#game-cinematic{--rim:#917343;box-sizing:border-box;width:min(900px,96vw);max-width:none;max-height:95dvh;overflow:auto;padding:0;border:1px solid var(--rim);border-radius:16px;color:#fff0ce;background:#10131d;box-shadow:0 16px 66px #000}
+#game-cinematic::backdrop{background:rgba(4,6,12,.94)}
+#game-cinematic video{display:block;width:100%;max-height:76dvh;aspect-ratio:16/9;background:#0b0a13;object-fit:contain}
+.cine-bar{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap;padding:.65rem .85rem}
+.cine-bar strong{font-weight:650;margin-right:auto}
+.cine-bar button{font-size:.9rem;min-height:42px;padding:0 .85rem;color:inherit;background:#222839;border:1px solid #998055;border-radius:.65rem}
+.cine-bar button:focus-visible{outline:2px solid #fadc91;outline-offset:2px}
+#btn-intro-replay{display:block;margin:.7rem auto 0}
+@media(max-width:430px){.cine-bar{justify-content:flex-end}.cine-bar strong{display:none}.cine-bar button{font-size:.8rem;padding:0 .45rem}}

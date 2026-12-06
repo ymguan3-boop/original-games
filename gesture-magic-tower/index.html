@@ -229,6 +229,7 @@
 <link rel="stylesheet" href="stage-map.css?v=089280e6">
 <link rel="preload" as="image" href="art/critical/starburst.webp">
 <link rel="stylesheet" href="music-controls-v25.css">
+<link rel="stylesheet" href="cinematics.css">
 </head>
 <body data-ranking="unavailable">
   <div id="stage"></div>
@@ -324,6 +325,7 @@
   <div id="start">
     <div class="card panel">
       <h1>手勢魔塔</h1>
+      <button id="btn-intro-replay" type="button" class="mini">重播開場動畫</button>
       <button id="stage-start-select" class="stage-entry-trigger" aria-haspopup="dialog" aria-controls="stage-map" aria-expanded="false" type="button" disabled>
         <img class="stage-entry-image" alt="" width="72" height="48">
         <span class="stage-entry-copy"><span class="stage-entry-kicker">開始關卡</span><strong class="stage-entry-value">讀取進度中…</strong></span>
@@ -438,6 +440,14 @@
     </div>
   </div>
 
-  <script type="module" src="js-354e097b/main.js"></script>
+  <dialog id="game-cinematic" aria-label="遊戲動畫">
+    <video playsinline preload="none" disablepictureinpicture></video>
+    <div class="cine-bar">
+      <strong data-cine-heading>遊戲動畫</strong>
+      <button type="button" data-cine-sound aria-pressed="false">開啟影片聲音</button>
+      <button type="button" data-cine-skip>跳過動畫</button>
+    </div>
+  </dialog>
+  <script type="module" src="js-354e097b/main.js?v=opening-hand-v2"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { showIntroOnce, showEnding } from './cinematics.js?v=opening-hand-v2';
 import { BreachChipField } from './breach-chips.js';
 // 主程式：手勢、瞄準與戰鬥流程
 import * as THREE from 'three';
@@ -569,9 +570,13 @@ function finishStage(won) {
     ranking.el.board.remove();
   }
   resultTimer = setTimeout(() => {
-    ui.over.classList.remove('hidden');
-    ui.over.querySelector('.result-card').scrollTop = 0;
-    ui.overTitle.focus({preventScroll:true});
+    const reveal = () => {
+      ui.over.classList.remove('hidden');
+      ui.over.querySelector('.result-card').scrollTop = 0;
+      ui.overTitle.focus({preventScroll:true});
+    };
+    if (completedGame) showEnding(reveal);
+    else reveal();
   }, 700);
 }
 function gameOver() { finishStage(false); }
@@ -1733,3 +1738,5 @@ window.__magic = { castNow, get world(){return world;}, caster, enemies, game, T
     return true;
   },
 };
+
+showIntroOnce();
