@@ -1,0 +1,44 @@
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#eef2ff;background:#101328;font-synthesis:none}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% 11%,#252251,transparent 44rem),#101328;line-height:1.6}
+.top,main{width:min(100%,72rem);margin-inline:auto;padding-inline:clamp(1rem,4vw,2.5rem)}
+.top{min-height:4.6rem;display:flex;gap:.75rem;justify-content:space-between;align-items:center;border-bottom:1px solid #353953;padding-top:env(safe-area-inset-top,0px)}
+.brand,.back{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.brand{font-weight:850;letter-spacing:.06em;gap:.45rem}
+.brand span,.kicker{color:#71e8e3}
+.back{font-weight:700;background:#242b4c;border:1px solid #525d8b;border-radius:.65rem;padding:.35rem .95rem;text-align:center}
+.back:hover,.back:focus-visible{background:#374577;color:#fff}
+a:focus-visible{outline:2px solid #71e8e3;outline-offset:4px}
+.intro{padding:clamp(1.7rem,5vw,3.5rem) 0 1.45rem}
+.kicker{font-weight:800;letter-spacing:.18em;font-size:.875rem;margin:0}
+h1,h2,p{overflow-wrap:anywhere}
+h1{font-size:clamp(2.25rem,8vw,4rem);line-height:1.1;margin:.3rem 0 .7rem;letter-spacing:.025em}
+h2{font-size:1.35rem;line-height:1.3;margin:.25rem 0 .45rem}
+p{margin:.35rem 0;color:#d2dbf4}
+.steps,.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.85rem,2vw,1.25rem)}
+.card,.details article{margin:0;min-width:0;border:1px solid #394365;background:#161c35;border-radius:.9rem;overflow:hidden}
+.card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#2c2754}
+.card figcaption,.details article{padding:clamp(.9rem,2.5vw,1.3rem)}
+.tag{color:#82f1e4;line-height:1.3;font-weight:750;font-size:.9rem;margin:0}
+.caption{font-size:.9rem;color:#bdc8e6;margin:.8rem 0 1.4rem}
+dl{margin:.45rem 0 0}
+dl div{padding:.3rem 0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.65rem}
+dt{font-weight:800}
+dd{margin:0;color:#d2dbf4}
+kbd{font:inherit;color:#b4fff2}
+.end{display:flex;flex-wrap:wrap;gap:.75rem;padding:1.4rem 0 calc(1.4rem + env(safe-area-inset-bottom,0px))}
+@media(max-width:39rem){.steps,.details{grid-template-columns:minmax(0,1fr)}.card img{aspect-ratio:1}}
+.guideModes{display:grid;gap:1rem;margin-top:1.8rem}.modeIntro h2{font-size:clamp(1.45rem,4vw,2rem)}.modeCard{border:1px solid #4f6584;border-radius:.9rem;overflow:hidden;background:#141e35;min-width:0}
+.modeBanner{min-height:7rem;display:flex;align-items:center;padding:clamp(.85rem,3vw,1.35rem);background-size:cover;background-position:center;color:#f0f7ff}
+.quickBanner{background-image:linear-gradient(90deg,#0b1b31f0,#0b1b3130),url('assets/ui/loadout-hero.webp')}
+.slamBanner{background-image:linear-gradient(90deg,#0b1b31f0,#0b1b3140),url('assets/ui/venue-usa.webp')}
+.modeBanner h2{margin:.25rem 0}.modeBanner p{margin:0}
+.modeBody{padding:clamp(.85rem,3vw,1.25rem)}.modeSteps{margin:.2rem 0 1rem;padding-left:1.35rem;color:#d3def2}.modeSteps li{padding:.2rem 0}
+.modeBody h3{margin:.9rem 0 .45rem;font-size:1.05rem;color:#ebf6ff}
+.rewardTable{width:100%;border-collapse:collapse;font-size:clamp(.82rem,3.5vw,.95rem);margin:.4rem 0 .8rem;font-variant-numeric:tabular-nums}
+.rewardTable th,.rewardTable td{text-align:left;padding:.55rem .35rem;border-bottom:1px solid #3d4a69}.rewardTable thead{color:#a2e5e0;background:#1a3048}.rewardTable td{color:#f6df9c;font-weight:700}
+.rewardHint{font-size:.88rem;color:#becfe1}.slamBonus{padding:.65rem .8rem;background:#393129;border:1px solid #987a46;border-radius:.6rem;color:#ffe1a1;font-weight:650}
+.venueRewardGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.5rem 0}
+.venueRewardGrid figure{margin:0;min-width:0;border-radius:.65rem;overflow:hidden;border:1px solid #4a5e7a;background:#101c2c}
+.venueRewardGrid img{display:block;width:100%;aspect-ratio:2.2;object-fit:cover}
+.venueRewardGrid figcaption{padding:.5rem .6rem}.venueRewardGrid span,.venueRewardGrid strong{display:block;line-height:1.4;overflow-wrap:anywhere}.venueRewardGrid span{font-size:.78rem;color:#cedce9}.venueRewardGrid strong{font-size:1rem;color:#ffe4a1}

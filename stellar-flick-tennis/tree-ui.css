@@ -1,0 +1,68 @@
+/* V33 illustrated skill collection, preserving gameplay and purchase controls. */
+#dialog[data-view=tree]{width:min(750px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px)}
+#dialog[data-view=tree] .dialogbody{padding:14px 16px 20px;max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));background:linear-gradient(155deg,#15344a,#0b2034 35%,#0b1728);border-color:#649ab07d;scrollbar-width:thin;overscroll-behavior:contain}
+#dialog[data-view=tree] .dialogbody h2{margin:4px 54px 12px 0;font-size:clamp(18px,4vw,24px);color:#e5f8ff}
+#dialog[data-view=tree] .dialogX{width:42px;height:42px;margin-left:8px;background:#102439;border-color:#729bae80}
+.pt-tree{display:grid;gap:14px;color:#dfedf8}
+.pt-hero{overflow:hidden;border:1px solid #639db282;border-radius:12px;min-height:110px;background:#10273a linear-gradient(95deg,#071929e8,#07192938 78%);background-image:linear-gradient(95deg,#071929df,#07192955 62%,#07192918),url('assets/art/player-tree-banner.webp');background-size:cover;background-position:center;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-items:center;gap:5px 12px;padding:12px;color:#e9f9ff}
+.pt-kicker{grid-column:1/-1;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.14em;color:#9debe9}
+.pt-hero strong{font-size:clamp(16px,4vw,22px);text-shadow:0 1px 4px #000}
+.pt-exp{color:#b8dee9;font-size:11px;padding:3px 5px;border-radius:4px;background:#0c1f31d6;white-space:nowrap}
+.pt-hero b{justify-self:end;background:#aee8d3;color:#132b33;padding:3px 7px;border-radius:6px;font-size:12px;white-space:nowrap}
+.pt-xp{display:block;overflow:hidden;height:6px;border-radius:8px;background:#284458}
+.pt-xp i{display:block;height:100%;background:linear-gradient(90deg,#7fd7df,#b7efcf);border-radius:8px}
+#dialog[data-view=tree] .pt-intro{font-size:12px;margin:-5px 0 0;color:#b8d3df}
+.pt-section{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 7px}
+.pt-section h3{margin:0;color:#e8f5ff;font-size:16px}
+.pt-section span{font-size:11px;color:#a7d4e0;white-space:nowrap}
+.pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pt-stat,.pt-item,.pt-branch,.pt-empty{min-width:0;border:1px solid #6796b066;border-radius:9px;background:linear-gradient(140deg,#142c42,#0e2134);padding:8px}
+.pt-stat{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center}
+.pt-statGlyph{height:22px;width:22px;display:grid;place-items:center;background:#102236;border-radius:4px;color:var(--accent);font-size:16px}
+.pt-stat h4,.pt-item h4,.pt-branch h4{margin:0;overflow-wrap:anywhere;font-size:14px;line-height:1.25;color:#f5faff}
+.pt-stat small,.pt-item small,.pt-branch small{display:block;font-size:11px;line-height:1.32;color:#b8cfde;margin-top:3px;overflow-wrap:anywhere}
+.pt-stat b{font-size:12px;color:var(--accent)}
+.pt-add,.pt-master,.pt-upgrade{border:1px solid #74a8ac99;background:#183c4a;color:#dbfaed;border-radius:7px;font-family:inherit;font-size:12px;font-weight:700;line-height:1.2;min-height:40px}
+.pt-add{width:40px;padding:0;font-size:19px}
+.pt-add:not(:disabled),.pt-upgrade:not(:disabled){color:#142d36;background:#b4ebd6}
+.pt-add:disabled,.pt-upgrade:disabled{opacity:.55}
+.pt-item{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:8px}
+.pt-art{width:48px;height:48px;object-fit:cover;border-radius:6px;display:block;background:#172f48}
+.pt-racketArt{object-fit:contain}
+.pt-item .pt-label,.pt-branch .pt-label{display:block;color:#92dae0;font-size:10px;margin:0 0 3px}
+.pt-note{display:block;color:#e5ce9b;font-size:10px;margin-top:5px}
+.pt-master{margin-top:6px;padding:4px 6px;width:100%;font-size:11px}
+.pt-empty{color:#bdd3df;font-size:12px}
+.pt-skillGroup+.pt-skillGroup{margin-top:11px}
+.pt-skillGroup>h4{margin:0 0 5px;color:#bddbe7;font-size:13px}
+.pt-skillGroup>h4>small{margin-left:3px;color:#8dc7d3}
+.pt-branch{border-color:color-mix(in srgb,var(--accent) 51%,#163247);display:flex;flex-direction:column;gap:6px}
+.pt-skillHead{display:grid;grid-template-columns:40px minmax(0,1fr);gap:7px;align-items:center}
+.pt-skillHead .pt-art{width:40px;height:40px}
+.pt-description{flex:1}
+.pt-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+.pt-tiers span{text-align:center;font-size:10px;padding:4px 2px;background:#0b1e31;color:#a9c3d4;border-radius:4px}
+.pt-tiers .pt-rankOn{background:var(--accent);color:#122132;font-weight:800}
+.pt-upgrade{width:100%;margin:0;padding:4px 5px}
+@media(max-width:400px){
+ #dialog[data-view=tree] .dialogbody{padding-inline:10px}
+ .pt-stat{grid-template-columns:minmax(0,1fr) auto}
+ .pt-statGlyph{display:none}
+ .pt-add{width:36px}
+ .pt-item{grid-template-columns:36px minmax(0,1fr);gap:5px}
+ .pt-item>.pt-art{width:36px;height:36px}
+}
+@media(max-width:320px){
+ .pt-book,.pt-racket{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:480px){
+ #dialog[data-view=tree] .dialogbody{padding-top:10px}
+ .pt-hero{min-height:87px;padding:7px 10px}
+ .pt-tree{gap:11px}
+}
+/* Keep the title and close button outside the scrolling collection. */
+#dialog[data-view=tree] .dialogbody{display:flex;flex-direction:column;overflow:hidden}
+#dialog[data-view=tree] .dialogbody h2{flex-shrink:0;min-height:32px}
+#dialog[data-view=tree] .dialogX{position:absolute;float:none;top:9px;right:11px;margin:0;z-index:5}
+#dialog[data-view=tree] #dialogContent{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px}
+.pt-add,.pt-master,.pt-upgrade{min-height:44px}

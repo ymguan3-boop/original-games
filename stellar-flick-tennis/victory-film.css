@@ -1,0 +1,21 @@
+.victoryFilm{isolation:isolate;position:absolute;z-index:22;inset:0;overflow:hidden;display:grid;grid-template-rows:1fr auto;place-items:end center;background:radial-gradient(ellipse at 50% 55%,#3d5663 0,#1c2946 41%,#060b1c 82%);color:#fff3d0;padding:0 clamp(14px,5vw,64px) max(24px,env(safe-area-inset-bottom,0px));outline:none}
+.victoryFilmFinal{background:radial-gradient(ellipse at 51% 53%,#445f77 0,#222742 37%,#100e21 67%,#040715 100%)}
+.victoryFilm::before,.victoryFilm::after{content:"";position:absolute;inset:0;pointer-events:none}
+.victoryFilm::before{z-index:1;background:linear-gradient(166deg,transparent 25%,#def6ff0f 43%,transparent 58%),radial-gradient(ellipse at 50% 16%,#8bcbd822,transparent 72%)}
+.victoryFilm::after{z-index:4;inset:0;box-shadow:inset 0 max(16px,4vh) #020714,inset 0 min(-17px,-4vh) #020714,inset 0 0 23vw #060c29ae}
+.victoryStage,.victoryStage canvas,.victoryBloom,.victoryCut{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.victoryStage{z-index:2}
+.victoryBloom{z-index:3;opacity:0;background:radial-gradient(ellipse at 51% 34%,#c6eeff5c,transparent 51%);mix-blend-mode:screen}
+.victoryCut{z-index:8;background:#030712;opacity:1}
+.victoryTitle{position:relative;z-index:5;align-self:end;margin:0 auto max(13px,3vh);text-align:center;width:100%;opacity:0;text-shadow:0 3px 10px #090c13,0 4px 40px #081b24}
+.victoryTitle span{display:block;color:#9fddd9;font-weight:800;font-size:clamp(10px,2.65vw,14px);letter-spacing:.19em}
+.victoryTitle h2{margin:.10em 0 .05em;font-size:clamp(28px,7vw,78px);font-weight:950;line-height:1.06;letter-spacing:.075em;color:#fff0b8}
+.victoryTitle p{margin:.42em auto 0;max-width:44ch;color:#e2ebf5;line-height:1.4;font-weight:650;font-size:clamp(13px,3.6vw,17px);text-wrap:balance}
+.victoryControls{position:relative;z-index:9;display:flex;gap:12px;width:min(100%,560px);min-width:0;align-items:center}
+.victoryControls button{padding:.64em .85em;background:#142537;border:1px solid #a4b6c291;color:#f7ece0;border-radius:8px;min-height:44px;flex:none;font-size:14px;font-weight:800}
+.victoryControls button:focus-visible{outline:2px solid #fff0b5;outline-offset:3px}
+.victoryRail{flex:auto;min-width:30px;height:4px;border-radius:6px;overflow:hidden;background:#adc8d545}
+.victoryRail i{display:block;width:100%;height:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#72dbd6,#f9dfa3)}
+.victoryFilmReduced .victoryStage{opacity:.91}
+.victoryFilmNoStage .victoryTitle{align-self:center}
+@media(max-height:500px) and (orientation:landscape){.victoryFilm{padding-bottom:14px}.victoryTitle{margin-bottom:7px}.victoryTitle h2{font-size:28px}.victoryTitle span,.victoryTitle p{font-size:12px}.victoryControls button{min-height:37px;padding:5px 9px}.victoryFilm::after{box-shadow:inset 0 13px #020714,inset 0 -13px #020714}}

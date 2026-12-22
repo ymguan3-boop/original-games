@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><meta name="theme-color" content="#06121e"><meta name="description" content="星速球場｜原創指尖網球 3D · 搖桿追球、球技與電影式必殺。"><title>星速球場｜Ultra</title><link href="style.css?v=78" rel="stylesheet"><link rel="stylesheet" href="victory-film.css?v=18"><link rel="stylesheet" href="./major-film.css?v=39"><link rel="stylesheet" href="./menu-art.css?v=31"><link rel="stylesheet" href="loadout.css?v=55"><link rel="stylesheet" href="tree-ui.css?v=33"><style>
+.major-bracket {margin:8px 0 10px;border-top:1px solid #789da54d;padding-top:6px}
+.major-bracket summary {padding:4px 0;cursor:pointer;color:#c9dfe6;font-size:13px}
+.major-bracket ol {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;margin:0 0 7px;padding:0;gap:4px;font-size:12px;color:#c9dfe6}
+.major-bracket li {display:flex;justify-content:space-between;gap:5px;align-items:center;background:#081c2b;border-radius:4px;padding:4px 6px}
+.major-bracket li small,.major-bracket>small {color:#a7c4ca;font-size:11px}
+.major-bracket li.is-cleared {color:#85e1ba}
+.major-bracket li.is-current {box-shadow:0 0 0 1px inset #f5d486;color:#ffe0a1}
+.leagueChapterFoot button {flex-shrink:0;min-height:42px}
+</style><link rel="stylesheet" href="signature-impact.css?v=92"></head>
+<body>
+<main id="game">
+<canvas id="court" tabindex="0" aria-label="3D 網球比賽場景"></canvas><canvas id="liveFX" aria-hidden="true"></canvas><div class="liveGrade" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas><canvas id="groundFX" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></canvas>
+<div id="hud">
+<header class="broadcast"><div class="brand"><i></i><div><small>STELLAR TENNIS</small><strong>星速球場</strong></div></div><div class="topactions"><button id="treeBtn" aria-label="技能樹與能力配點">✦<i id="treeBadge"></i></button><button id="settings" aria-label="設定">⚙</button></div></header>
+<section class="scoreboard" aria-label="比分">
+<div class="scorehead"><span id="matchTag">快速對戰</span><span>局</span><span>分</span></div>
+<div class="scoreline player"><div><i id="servePlayer" class="serve"></i><strong>你</strong><small id="playerName">星速選手</small></div><b id="pGames">0</b><b id="pPoints" class="pts">0</b></div>
+<div class="scoreline foe"><div><i id="serveFoe" class="serve"></i><strong>AI</strong><small id="rivalName">凌風選手</small></div><b id="aGames">0</b><b id="aPoints" class="pts">0</b></div>
+<div class="scoredata"><span id="surfaceLabel">霓虹硬地</span><span id="speed">— km/h</span><span id="rally">0 拍</span><span id="aiChargeNum">AI 星能 0</span></div>
+</section>
+<div id="headMeters" aria-label="人物耐力細條">
+<div id="pStamina" class="headStamina playerStamina" hidden aria-label="己方耐力 100"><span class="staminaBar"><i id="pStaminaFill"></i></span><strong id="pStaminaNum">100</strong><span class="statusTag" aria-hidden="true"></span></div>
+<div id="aStamina" class="headStamina foeStamina" hidden aria-label="對手耐力 100"><span class="staminaBar"><i id="aStaminaFill"></i></span><strong id="aStaminaNum">100</strong><span class="statusTag" aria-hidden="true"></span></div>
+</div>
+<div id="joystick" hidden aria-hidden="true"><span class="joystickCross"></span><i id="joystickKnob"></i></div>
+<div id="callout" class="callout" aria-live="polite" hidden></div>
+<div id="touchGuide" class="gesture-guide"><span id="phaseText">輕觸發球</span><small id="phaseTip">拖曳追球，進入青色圓圈自動擊球</small><div id="timingMeter"><i id="timingFill"></i><b></b></div></div>
+<section class="skillsDock" aria-label="必殺技">
+<div class="chargeTop"><strong><i class="bolt">✦</i> 星能</strong><div class="chargeBar"><i id="chargeFill"></i></div><b id="chargeNum">65</b><small id="armedText">選擇回球或發球技</small></div>
+<div id="skills"></div>
+
+<div class="dockProgress" aria-label="選手及球拍經驗值"><div class="xpRow"><b id="xpLevel">Lv.1</b><div class="xpBar"><i id="xpFill"></i></div><small id="xpNum">0/5 EXP</small><span id="matchGold">◈ 0</span></div><div class="xpRow racketXpRow"><b id="racketXpLevel">球拍 Lv.1</b><div class="xpBar"><i id="racketXpFill"></i></div><small id="racketXpNum">0/6 EXP</small><button id="racketPointBtn" aria-label="球拍熟練度">熟練度</button></div></div>
+<div class="dockHint"><span><i></i> 拖曳追球 · 靜止恢復耐力</span><span id="racketStatus">晨星・初學拍</span></div>
+</section>
+</div>
+<section id="aimHud" class="aimHud" aria-label="第一人稱瞄準" hidden>
+<div id="aimTitle" class="aimTitle"><small>FOCUS MODE · 第一人稱</small><strong>選擇落點</strong><div class="aimTime"><i id="aimTimer"></i></div><div id="aimSkill" class="aimSkillGroup" hidden><div id="aimSkillHint" class="aimSkillHint">向上滑施放</div><div id="aimSkillChoices" class="aimSkillChoices"></div></div></div>
+<div class="aimFooter"><div id="aimPad" aria-label="球場方向微調"><i id="aimDot"></i><span>底線</span></div><div><strong id="aimLocation">中央 · 深區</strong><small>拖曳選落點 · 朝招式上滑</small></div><button id="aimCommit">確認擊球</button><button id="aimCancel" aria-label="使用預設落點" hidden>自動回球</button></div>
+</section>
+<section id="endHud" class="endHud" aria-live="polite" hidden><div id="endMarker" class="endMarker" aria-hidden="true" hidden></div><div class="endTitle"><small id="endCaption"></small><strong id="endHeadline"></strong><span id="endReason"></span></div></section>
+<section id="filmHud" class="filmHud" aria-live="polite" hidden><div class="filmTitle"><small id="filmKicker">STELLAR SIGNATURE</small><h2 id="filmName"></h2><p id="filmDesc"></p></div><div class="filmFoot"><div class="filmProgress"><i></i></div><button id="skipFilm">略過動畫</button></div></section>
+<section id="menu" class="overlay">
+<div class="menuCard menu-shell">
+  <div class="menu-visual">
+    <img class="menu-hero-art" src="assets/ui/menu-hero.webp" width="1100" height="1400" alt="" fetchpriority="high" decoding="async">
+    <div class="menu-shade" aria-hidden="true"></div>
+    <div class="edition"><i></i> 公開版 · 原進度保留 <span>ULTRA</span></div>
+    <div class="menuTitle"><small>STELLAR TENNIS</small><h1>星速<span>球場</span></h1><p>指尖追球，掌握全場。</p><div class="hero-tag"><i></i> 四大公開賽篇 · GRAND SLAM</div></div>
+    <div class="hero-corner" aria-hidden="true">STELLAR<br>2026</div>
+  </div>
+  <div class="menu-controls">
+    <div class="menu-heading"><div><small>CAREER / 生涯</small><strong>選擇你的下一場比賽</strong></div><span class="season-pill">單打模式</span></div>
+    <div class="menuProfile"><div class="profile-level"><b id="menuLevel">Lv.1</b><small id="menuLoadout">四項球技</small></div><div class="menuProfileRight"><span id="menuCoins">◈ 0</span><button id="menuTree">技能樹</button><button id="shopBtn">商店</button></div></div>
+    <div class="menuButtons">
+      <button id="quickStart" class="primary"><span class="mode-kicker">QUICK MATCH</span><b>快速對戰</b><small>先取兩局</small><span class="mode-arrow" aria-hidden="true">›</span></button>
+      <button id="tourStart" class="secondary"><span class="mode-kicker">GRAND SLAM</span><b>四大公開賽</b><small id="leagueStatus">0 / 4 站奪冠</small><span class="mode-arrow" aria-hidden="true">›</span></button>
+    </div>
+    <div class="quick-options">
+      <div class="quick-settings-title"><small>QUICK MATCH</small><span>快速對戰設定</span></div>
+      <div class="formGroup"><label>球場</label><div class="seg" id="surfaceOptions"><button data-court="hard" aria-pressed="true"><i style="--court:#614bce"></i>霓虹硬地</button><button data-court="clay" aria-pressed="false"><i style="--court:#b76645"></i>赤砂紅土</button><button data-court="grass" aria-pressed="false"><i style="--court:#4f986c"></i>晨光草地</button></div></div>
+      <div class="formGroup"><label>對手強度</label><div class="seg" id="difficultyOptions"><button data-difficulty="easy">新秀</button><button data-difficulty="normal" aria-pressed="true">挑戰</button><button data-difficulty="hard">菁英</button></div><small id="opponentStyle" class="opponentStyle"></small></div>
+    </div>
+    <div class="guideStrip"><span><b>01</b>搖桿追球</span><span><b>02</b>自動擊球</span><span><b>03</b>星能必殺</span></div>
+    <footer class="menuMeta" aria-label="主選單資訊">
+      <nav class="menuFooterActions" aria-label="教學與設定">
+        <a href="guide.html?v=56">圖解操作教學</a>
+        <button id="menuSettings" type="button">設定</button>
+      </nav>
+      <div class="menuFooterInfo"><span class="saveStatus">● 進度自動儲存</span><span class="creatorCredit">創作者 官毅明</span></div>
+    </footer>
+  </div>
+</div></section>
+<dialog id="dialog"><div class="dialogbody"><button class="dialogX" id="closeDialog" aria-label="關閉">×</button><h2 id="dialogTitle"></h2><div id="dialogContent"></div></div></dialog>
+<section id="results" class="overlay" hidden><div class="menuCard resultCard"><div class="edition">MATCH COMPLETE</div><h2 id="resultTitle"></h2><p id="resultSub"></p><div class="resultsScore" id="resultScore"></div><div id="resultDetails"></div><div id="resultRewards"></div><p id="resultStory"></p><button class="primary" id="nextMatch">再打一場</button><button class="secondary" id="backMenu">返回主選單</button></div></section>
+<div id="loading" class="loading"><i></i><p>準備競技場…</p></div>
+</main>
+<script type="module" src="js/main.mjs?v=99"></script></body></html>

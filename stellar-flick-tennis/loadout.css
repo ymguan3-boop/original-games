@@ -1,0 +1,81 @@
+/* V32 compact match preparation. Native controls and real labels remain selectable. */
+#dialog[data-view=loadout]{
+ width:min(660px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 20px);border-radius:17px;
+}
+#dialog[data-view=loadout] .dialogbody{
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:15px 16px 0;
+ background:linear-gradient(150deg,#16354c,#0a1929 65%);border:1px solid #6baac57d;border-radius:17px;display:flex;flex-direction:column;overflow:hidden;
+}
+#dialog[data-view=loadout] .dialogbody h2{font-size:clamp(17px,4.8vw,23px);line-height:1.25;color:#e2f8fc;margin:2px 45px 12px 0;min-height:30px;flex-shrink:0}
+#dialog[data-view=loadout] #dialogContent{min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:0}
+#dialog[data-view=loadout] .dialogX{position:absolute;float:none;margin:0;z-index:5;width:40px;height:40px;top:10px;right:11px}
+.loadHero{min-height:81px;padding:11px 13px;display:flex;flex-direction:column;justify-content:center;gap:3px;border-radius:10px;overflow:hidden;border:1px solid #7198b266;background:linear-gradient(90deg,#0a1a2bea,#0a1a2b20 100%),url('assets/ui/loadout-hero.webp') center 50%/cover no-repeat;color:#f0fbff}
+.loadHero span{font:800 10px Arial,sans-serif;letter-spacing:.2em;color:#99ebed}
+.loadHero strong{font-size:19px;color:#ffe4a1;letter-spacing:.04em}
+.loadHero small{font-size:12px;color:#d9e9f4}
+.loadSection{margin:12px 0 0;min-width:0}
+.loadSectionHead{display:flex;align-items:center;justify-content:space-between;min-height:28px;gap:7px;margin-bottom:5px;color:#a9c6d7}
+.loadSectionHead h3{font-size:15px;line-height:1.2;color:#eff5ff;margin:0}.loadSectionHead small{font-size:11px;color:#abcbdc;font-weight:600}
+.loadSectionHead h3 small{font-size:12px;color:#a5e9db;margin-left:5px}
+.loadSectionHead .clearLoad{font-size:12px;color:#ffdda0;white-space:nowrap;background:#253a4b;border:1px solid #7998ad60;border-radius:6px;padding:4px 8px;min-height:38px}
+#dialog[data-view=loadout] .freeSlotGrid{gap:6px}
+#dialog[data-view=loadout] .freeSlot{padding:6px 3px;min-height:78px;gap:3px;border-radius:9px;background:#0e2235}
+#dialog[data-view=loadout] .freeSlot[aria-pressed=true]{background:#23464d;outline:2px solid #b6efda;outline-offset:-1px}
+#dialog[data-view=loadout] .freeSlot strong{white-space:normal;overflow:visible;font-size:12px;line-height:1.15}
+#dialog[data-view=loadout] .freeSlot img,.emptySlot{width:32px;height:32px;object-fit:cover;border-radius:6px}
+.emptySlot{display:grid;place-items:center;font-size:20px;background:#23374b;color:#adcadb}
+#dialog[data-view=loadout] .loadHint{font-size:11px;color:#b4cbd7;line-height:1.35;margin:5px 0 0}
+.specialGrid,.tacticGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.specialSelect,.tacticSelect,.loadSkill{min-width:0;border:1px solid color-mix(in srgb,var(--branch,#77a5be),transparent 48%);background:#102638;color:#eaf7ff;border-radius:9px;text-align:left}
+.specialSelect{display:flex;align-items:center;gap:7px;padding:6px;min-height:66px}
+.specialSelect img,.tacticSelect img{width:45px;height:45px;object-fit:cover;border-radius:6px;flex:none}
+.specialSelect span,.tacticSelect span{display:flex;flex-direction:column;min-width:0;gap:2px}
+.specialSelect strong{font-size:13px;line-height:1.2;color:#fff4df}
+.specialSelect small,.tacticSelect small{font-size:10px;line-height:1.2;color:#c1dce7}
+.specialSelect b{font-size:11px;line-height:1.2;color:#e8cf9a;font-weight:650}
+.specialSelect[aria-pressed=true],.tacticSelect[aria-pressed=true],.loadSkill[aria-pressed=true]{border-color:#a5f2d8;background:#23474b;box-shadow:inset 0 0 0 1px #a5f2d8}
+.specialSelect[aria-pressed=true] b{color:#bdf4d8}
+.loadFilters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 6px}
+.loadFilters button{background:#0c2133;border:1px solid #6f9db45c;color:#c1d8e7;border-radius:6px;font-size:12px;min-height:40px;padding:5px 2px}
+.loadFilters button[aria-pressed=true]{background:#aadfd9;color:#15343a;font-weight:800;border-color:#c5fff0}
+.loadSkillGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.loadSkill{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:6px 3px;min-height:85px}
+.loadSkill img{width:42px;height:42px;object-fit:cover;border-radius:6px}
+.loadSkill strong{font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+.loadSkill small{font-size:10px;color:#bad3df;line-height:1.15;white-space:normal}
+.tacticGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tacticSelect{padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;min-height:54px;font-size:12px}
+.tacticSelect img{width:29px;height:29px}.tacticSelect span{text-align:center}
+.loadConfirm{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:9px 2px max(11px, env(safe-area-inset-bottom));background:#102639;border-top:1px solid #81cbdc56;flex:none}
+.loadConfirm span{color:#cce6ed;font-size:12px;line-height:1.25}
+.loadConfirm button{width:auto;min-width:120px;min-height:44px;flex-shrink:0}
+.emergencyDock.single{grid-template-columns:minmax(0,1fr)}.emergencyDock.single #taichiBtn{grid-column:1}
+@media(min-width:540px){.loadSkillGrid{grid-template-columns:repeat(4,minmax(0,1fr))}.specialSelect img{width:53px;height:53px}.specialSelect strong{font-size:15px}.specialSelect small,.specialSelect b{font-size:12px}}
+@media(max-width:350px){#dialog[data-view=loadout] .dialogbody{padding-inline:10px}.specialSelect{gap:4px;padding:5px}.specialSelect img{width:34px;height:34px}.specialSelect strong{font-size:12px}.specialSelect small{font-size:9px}}
+@media(orientation:landscape) and (max-height:500px){
+ #dialog[data-view=loadout] .dialogbody{padding-top:9px}
+ #dialog[data-view=loadout] .dialogbody h2{min-height:26px;margin-bottom:7px}
+ #dialog[data-view=loadout] .dialogX{top:5px;width:35px;height:35px}
+ .loadHero{min-height:56px;padding:6px 12px}.loadHero span{display:none}.loadHero strong{font-size:16px}.loadHero small{font-size:11px}
+ .loadSection{margin-top:9px}.loadConfirm{padding:5px 0 7px}
+}
+/* V33: the special skill occupies one ordinary numbered HUD button. */
+.skill.specialSlot{border-color:var(--skill)}
+.rescuePassive{cursor:default;user-select:none}.skill.rescueReady{box-shadow:0 0 8px #ffba70aa;border-color:#ffe7b1!important;background:linear-gradient(150deg,#885020,#533528)}
+/* V34: each tactical card assigns to one numbered free slot. */
+.tacticGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* V44 · dedicated equipment cards, no OS picker. */
+.loadScroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 2px 14px}
+.loadHero{min-height:96px;background:linear-gradient(90deg,#081b2be3 0%,#081b2b20 75%),url('assets/ui/equipment-hero.webp') center 53%/cover no-repeat;border-color:#5f8c9c88;border-radius:12px}
+.loadHero strong{font-size:clamp(19px,5vw,25px);color:#f3faff}
+.racketPickGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:8px}
+.racketPick{min-width:0;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:9px;padding:8px;border-radius:11px;text-align:left;color:#f0f8ff;border:1px solid #64889d76;background:radial-gradient(ellipse at 0% 0%,color-mix(in srgb,var(--racket-accent),transparent 83%),transparent 65%),#102739;min-height:72px}
+.racketPick img{width:46px;height:60px;object-fit:contain;border-radius:5px;background:#081826}
+.racketPickInfo{min-width:0;display:grid;gap:2px;line-height:1.25;overflow-wrap:anywhere}
+.racketPickInfo strong{font-size:15px}.racketPickInfo small{font-size:12px;color:#b7d3e2}.racketPickInfo>span{font-size:12px;color:#ffdea1}
+.racketPickMark{font-size:12px;color:#d1e5f0;background:#223d51;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.racketPick[aria-pressed=true]{border-color:#9aead3;background:linear-gradient(117deg,#234c54,#112a3c)}
+.racketPick[aria-pressed=true] .racketPickMark{color:#123730;background:#a7eed6;font-weight:800}
+#dialog[data-view=loadout] button:focus-visible{outline:2px solid #fff1a9;outline-offset:-3px}
+@media(orientation:landscape) and (max-height:500px){.loadHero{min-height:57px}}
